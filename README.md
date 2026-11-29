@@ -12,9 +12,9 @@ Merge is a desktop, web, and mobile control surface for the coding agents on you
 
 ## A quick look
 
-Agents work in threads, grouped by project. Each turn ends with a summary of what changed.
+Agents work in threads across your projects. The sidebar shows what needs you, what is still working, and folders for parking threads. Each turn ends with a summary of what changed.
 
-![A finished Codex turn in a Merge thread, with the changed files listed under the summary](./assets/readme/hero.webp)
+![A finished turn in a Merge thread with its steps and changed files, beside a sidebar showing a thread waiting for input, folders, and a thread still working](./assets/readme/hero.webp)
 
 Review every turn's diff next to the conversation, then commit from the same window.
 
@@ -26,7 +26,7 @@ Switch providers and models per thread.
 
 Turn providers on or off, and point each at its own binary, home directory, and environment.
 
-![Provider settings with Codex and Claude authenticated and the other providers available](./assets/readme/providers.webp)
+![Provider settings with Codex and Claude authenticated](./assets/readme/providers.webp)
 
 ## Prerequisites
 
