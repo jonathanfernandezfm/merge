@@ -159,14 +159,15 @@ export function WorkTaskTitlebar({
     <div
       className={cn(
         "flex h-full min-w-0 flex-1 items-center gap-1",
-        rightPanelOpen ? "pr-10" : "pr-24",
+        // Clears the fixed panel toggles, which are larger below `sm`.
+        rightPanelOpen ? "pr-10" : "pr-30 sm:pr-24",
       )}
     >
       <ScrollArea
         radius="none"
         hideScrollbars
         scrollFade
-        className="min-w-0 shrink"
+        className="w-auto min-w-0 shrink"
         data-drag-region-clipped-no-drag={isElectron ? "" : undefined}
       >
         <nav
@@ -328,7 +329,7 @@ function WorkTaskTitlebarTab({
       className={cn(
         "group/tab relative flex h-7 max-w-52 shrink-0 items-center gap-1 rounded-md ps-2.5 pe-1 text-xs transition-colors",
         active
-          ? "bg-accent text-foreground"
+          ? "bg-accent font-medium text-foreground"
           : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
         unseen && "font-semibold text-foreground",
       )}
