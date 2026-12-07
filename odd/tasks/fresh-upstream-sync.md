@@ -17,14 +17,14 @@ Branch: `sync/fresh-upstream-2026-12-07` (from `upstream/main` 16236561c9), work
 ## Tasks
 
 - T0 Map every seam in `fork/seams.json` and every `*/src/merge/` dependency onto `upstream/main`; list upstream overlaps. S1-S8. Route: delegated explorer (mapping trigger). Status: done (handoff in L5).
-- T1 Fork scaffolding: `fork/` (seams, check-seams, SYNC.md), drop brand overlay except icons + isolation. S1, S7. Route: inline. Status: data home done a3bf02346d; app icon/favicon still todo.
+- T1 Fork scaffolding: `fork/` (seams, check-seams, SYNC.md), drop brand overlay except icons + isolation. S1, S7. Route: inline. Status: done a3bf02346d (data home), fcb4519bbb (icon).
 - T2 Server: copy `apps/server/src/merge`, contracts, shared, ADO package `src/merge`; re-add server seams; typecheck. S5, S6, S8, S9. Route: inline. Status: done 51f16900b3 (server/ADO typecheck 0 errors; server src/merge 118 tests, ADO 13, Migrations, ThreadLaunchService, pr-watch-resume, AgentContextBudget green).
 - T3 Web: copy `apps/web/src/merge`; routes, right panel, thread menu, command palette, settings, terminals seams. S5, S6, S8. Route: delegated writer (long-session backstop). Status: done 9fc9a3f4d0.
 - T4 Sidebar: Needs you / Work Tasks / Threads / Folders (collapsible). S2, S3. Route: delegated with T3. Status: done 9fc9a3f4d0 (two render sites under one `sidebar` seam id).
 - T5 Merge theme palette. S4. Route: delegated with T3. Status: done 9fc9a3f4d0 (built-in `merge`, not default).
-- T6 Port uncommitted `main` WIP (WorkTaskInsights, pullRequestFacts, workTaskStatus) once committed on `main`. S5, S6. Status: blocked on user commit.
-- T7 Workflows/CI seams. S10. Status: todo.
-- T8 Full local checks + real-data migration test on a `VACUUM INTO` copy. S9, S10. Status: todo.
+- T6 Port uncommitted `main` WIP (WorkTaskInsights, pullRequestFacts, workTaskStatus) once committed on `main`. S5, S6. Status: done f1e7c8e769.
+- T7 Workflows/CI seams. S10. Status: done 907e526918 (mobile EAS workflows deleted: EAS ids are upstream's now).
+- T8 Full local checks + real-data migration test on a `VACUUM INTO` copy. S9, S10. Status: done; see L10.
 
 ## Log
 
@@ -38,3 +38,4 @@ Branch: `sync/fresh-upstream-2026-12-07` (from `upstream/main` 16236561c9), work
 - Next: T1 isolation before anyone runs this build, since without the brand overlay it uses `~/.t3` (the live T3 Nightly data) and T3's app id/scheme. Open choice: how to carry isolation without the overlay generator.
 - L8 (2026-12-07, user): "Can we introduce option number two like natively in some way that it always take the folder as the one that it should take? Because if the rest of the features like the linking are colliding with T3, I think that's fine, but I don't want the data to be corrupt or anything. So maybe we should go with one. What do you think?"
 - L9 (a3bf02346d): seam `data-home` in DesktopStatePaths, os-jank, cli/browser, DesktopUserData (merge-v2 / merge-dev, legacy `merge`, Windows Local State from `merge`), DesktopWslEnvironment, dev-runner. Dev runner treats both ~/.merge and ~/.t3 as live (upstream test caught that ~/.t3 would otherwise pass through). Desktop suite 622 pass; server src/cli 3 failures are macOS /var vs /private/var and npm prefix, unrelated to paths changed. Known gap: a login-shell `T3CODE_HOME` export still overrides the default, by upstream design.
+- L10 (2026-12-07): backups of live ~/.merge (read-only VACUUM INTO, integrity ok, write-protected) in ~/merge-backups/2026-12-07-pre-fresh-sync. Migration test on a copy, migration code only (no server): upstream 86-133 applied, fork ledger stays 6, row counts and hashes of threads/tasks/links/folders identical, integrity and foreign-key checks ok, second run a no-op. Full local check (46 steps): all green except server `t3` (13) and mobile (1 after 420f22520f), all failing identically on a pure upstream 16236561c9 checkout on this Mac (/var vs /private/var, local ~/.claude, npm prefix, timing). mobileTheme failure was fork-caused (Merge palette in shared) and fixed by regenerating uniwind themes (seam mobile-merge-theme). Not done: workflows never ran on GitHub; app never launched on real data (opening the real ~/.merge migrates it to 133, and rolling back to v0.2.1 then needs the backup).
