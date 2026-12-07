@@ -18,6 +18,7 @@ import { commandLabel } from "./KeybindingsSettings.logic";
 import type { ResolvedSettingsScope } from "./settingsScope";
 
 export type SettingsPath =
+  | "/settings/merge" // merge-seam: settings
   | "/settings/projects"
   | "/settings/general"
   | "/settings/diagnostics"
@@ -125,6 +126,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/about": msg("About"),
   "/settings/voice": msg("Voice"),
   "/settings/archived": msg("Archive"),
+  "/settings/merge": msg("Merge"), // merge-seam: settings
 };
 
 /** Sidebar labels; an entry of its own lets a translator shorten one below its page title. */
@@ -174,6 +176,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
     heading: msg("Connections"),
     paths: ["/settings/connections", "/settings/access", "/settings/secrets"],
   },
+  { heading: msg("Merge"), headingHidden: true, paths: ["/settings/merge"] }, // merge-seam: settings
   {
     heading: msg("More"),
     headingHidden: true,
@@ -1652,6 +1655,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/labs": null,
   "/settings/about": null,
   "/settings/archived": "project-defaults",
+  "/settings/merge": null, // merge-seam: settings
 };
 
 const RENAMED_SETTINGS_PATHS: ReadonlyMap<string, SettingsPath> = new Map([

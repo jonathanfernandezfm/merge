@@ -11,6 +11,9 @@ import {
   moveThreadContextDrag as moveThreadContextDragGhost,
 } from "./chat/threadContextDrag";
 import { discardComposerDraft } from "../lib/discardComposerDraft";
+import { MergeSidebarSections, useMergeListedThreads } from "../merge/MergeSidebarSections"; // merge-seam: sidebar
+import { handleMergeThreadMenu } from "../merge/threadMenu"; // merge-seam: thread-menu
+import { useMergeFiledSearchThreads } from "../merge/folders/state"; // merge-seam: folders
 import { requestCustomSnooze } from "./customSnoozeDialogStore";
 import { useAtomValue } from "@effect/atom-react";
 import * as Option from "effect/Option";
@@ -605,6 +608,7 @@ function useSidebarThreads(input: {
       ...workingThreads,
       ...snoozedThreads,
       ...settledThreads,
+      ...useMergeFiledSearchThreads(scopedProjectKeys), // merge-seam: folders
     ],
     settledVisibleCount,
     settledCount,
@@ -1403,7 +1407,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     serverConfigs,
     connectedEnvironmentIds,
     optimisticDrop,
-    threads: listedThreads,
+    threads: useMergeListedThreads(listedThreads), // merge-seam: folders
     delegatedUnderParent,
     routeRowThreadKey,
     departingThreadKey,
@@ -2932,6 +2936,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 titleRegeneration: configLoaded,
               },
               snoozePresets,
+              mergeThreadRef: threadRef, // merge-seam: thread-menu
             }),
             position,
             source,
@@ -2943,6 +2948,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           !checkThreadOperations([thread], isThreadTriageAction(clicked.value))
         )
           return;
+        if (handleMergeThreadMenu(clicked.value, threadRef)) return; // merge-seam: thread-menu
         if (clicked.value?.startsWith("snooze:")) {
           const preset =
             clicked.value === "snooze:custom"
@@ -3558,6 +3564,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           </SidebarGroup>
         }
       >
+        <MergeSidebarSections
+          part="top" /* merge-seam: sidebar */
+          searchQuery={threadSearchQuery}
+          scopedProjectKeys={scopedProjectKeys}
+        />
         <SidebarGroup className="flex-1" role="presentation">
           {isSearchingThreads ? (
             threadSearchResults.length > 0 ? (
@@ -4054,6 +4065,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             </DndContext>
           ) : null}
         </SidebarGroup>
+        <MergeSidebarSections
+          part="bottom" /* merge-seam: sidebar */
+          searchQuery={threadSearchQuery}
+          scopedProjectKeys={scopedProjectKeys}
+        />
       </SidebarContent>
       <SidebarChromeFooter />
     </SidebarFolderDrop>

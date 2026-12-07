@@ -16,10 +16,10 @@ Branch: `sync/fresh-upstream-2026-12-07` (from `upstream/main` 16236561c9), work
 
 ## Tasks
 
-- T0 Map every seam in `fork/seams.json` and every `*/src/merge/` dependency onto `upstream/main`; list upstream overlaps. S1-S8. Route: delegated explorer (mapping trigger). Status: in progress.
-- T1 Fork scaffolding: `fork/` (seams, check-seams, SYNC.md), drop brand overlay except icons + isolation. S1, S7. Route: inline. Status: todo.
-- T2 Server: copy `apps/server/src/merge`, contracts, shared, ADO package `src/merge`; re-add server seams; typecheck. S5, S6, S8, S9. Route: tbd after T0. Status: todo.
-- T3 Web: copy `apps/web/src/merge`; routes, right panel, thread menu, command palette, settings, terminals seams. S5, S6, S8. Route: tbd. Status: todo.
+- T0 Map every seam in `fork/seams.json` and every `*/src/merge/` dependency onto `upstream/main`; list upstream overlaps. S1-S8. Route: delegated explorer (mapping trigger). Status: done (handoff in L5).
+- T1 Fork scaffolding: `fork/` (seams, check-seams, SYNC.md), drop brand overlay except icons + isolation. S1, S7. Route: inline. Status: partial in 51f16900b3 (fork/ copied, brand/sync/drop-overlay removed, seams.json pruned to 63); isolation rules + icons still todo.
+- T2 Server: copy `apps/server/src/merge`, contracts, shared, ADO package `src/merge`; re-add server seams; typecheck. S5, S6, S8, S9. Route: inline. Status: done 51f16900b3 (server/ADO typecheck 0 errors; server src/merge 118 tests, ADO 13, Migrations, ThreadLaunchService, pr-watch-resume, AgentContextBudget green).
+- T3 Web: copy `apps/web/src/merge`; routes, right panel, thread menu, command palette, settings, terminals seams. S5, S6, S8. Route: delegated writer (long-session backstop). Status: in progress.
 - T4 Sidebar: one seam, Needs you / Work Tasks / Threads / Folders (collapsible). S2, S3. Route: inline. Status: todo.
 - T5 Merge theme palette. S4. Route: inline. Status: todo.
 - T6 Port uncommitted `main` WIP (WorkTaskInsights, pullRequestFacts, workTaskStatus) once committed on `main`. S5, S6. Status: blocked on user commit.
@@ -32,3 +32,5 @@ Branch: `sync/fresh-upstream-2026-12-07` (from `upstream/main` 16236561c9), work
 - L2 (2026-12-07): upstream changed sidebar files +5443/-2796 since the last merge-base (d412871f27), so a full navigation copy was rejected by the user: "Okay, let's drop the full navigation copy [...] I want to keep the navigation as it is now in merge."
 - L3 (2026-12-07, user): "Let's keep it as a collapsible and let's put it at the bottom so basically on top of the settled and on top of the working threads so we have needs you work task threads and then folders. That decision is taken, so please go ahead and start with the sync"
 - L4: branch created locally, upstream tracking unset so a push cannot reach `upstream`. `main` in thimphu has uncommitted Work Task changes (T6).
+- L5 (T0 map): every seam file still exists; fork dirs import no removed upstream paths. Biggest web break: `needsYou`/`folders` import `Sidebar.logic` exports that moved to `client-runtime/src/state/threadListV2.ts` / `threadStatus.ts`. Terminal drawer seams (`work-item-drawer-*`) are the riskiest: upstream terminal hooks were rewritten. Upstream overlaps: thread row layout setting replaces compact-threads (dropped); upstream ADO Issues page is a WIQL list, not Merge's work-item stab, so Merge workItems stays; upstream "folders" are per-project groups, a name clash only. Upstream migrations end at 133; fork migrations stay in `merge_fork_migrations`.
+- L6 (51f16900b3): upstream ADO provider now reads policy checks itself (incl. expired/blocking), so the fork's checks decoding was deleted; review decision, review threads and expired-build requeue stay fork-owned. Upstream also encodes `#` in source branches, so `sourceBranch.test.ts` went. Fork migrations now read before writing so a no-op run works under `PRAGMA query_only` (upstream test). pr-watch-resume test now compares wakes to the count at hold time (upstream changed what counts as a wake). Commit style follows the repo's `feat(merge):` history; there is no ADO item for this fork.

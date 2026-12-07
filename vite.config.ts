@@ -624,6 +624,7 @@ export default defineConfig({
           "**/{test-fixtures,*TestFixtures}.ts",
           "apps/mobile/src/features/development/**",
           "packages/client-runtime/src/rpc/**",
+          "apps/web/src/merge/**", // merge-seam: lint-fork (fork copy stays English, outside upstream i18n)
         ],
         rules: { "t3code/no-untranslated-copy": "error" },
       },

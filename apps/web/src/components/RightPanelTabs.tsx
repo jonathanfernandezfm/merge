@@ -85,6 +85,8 @@ import { isElectron } from "~/env";
 import type { DesktopPreviewOverlay } from "~/previewStateStore";
 import { linkedThreadTitle } from "~/linkedThreadSurface";
 import { isPreviewFileSurface, type RightPanelSurface } from "~/rightPanelStore";
+import { MergeRightPanelIcon, mergeRightPanelLabel } from "~/merge/rightPanelLabel"; // merge-seam: right-panel
+import { useMergeSurfaceActions } from "~/merge/surfaceActions"; // merge-seam: right-panel
 import { cn } from "~/lib/utils";
 import { issueStatePresentation } from "~/components/issue/issuePresentation";
 import { issueEnvironment } from "~/state/issues";
@@ -460,6 +462,7 @@ function RightPanelEmptyState(props: {
           },
         ]
       : []),
+    ...useMergeSurfaceActions(), // merge-seam: right-panel
   ] as const;
 
   type SurfaceAction = (typeof actions)[number];
@@ -649,6 +652,8 @@ function surfaceTitle(
       );
     case "pull-request":
       return `#${surface.number}`;
+    case "merge":
+      return mergeRightPanelLabel(surface.id); // merge-seam: right-panel
     case "pull-requests":
       return resolve(msg("Linked items"));
     case "issue":
@@ -749,6 +754,8 @@ function SurfaceIcon({
           seed={pullRequestStatusSeed}
         />
       );
+    case "merge":
+      return <MergeRightPanelIcon id={surface.id} />; // merge-seam: right-panel
     case "pull-requests":
       return <PullRequestGlyph.link className="size-3 shrink-0" />;
     case "issue":
@@ -1376,6 +1383,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
           },
         ]
       : []),
+    ...useMergeSurfaceActions(), // merge-seam: right-panel
   ] as const;
   const canAddSurface = addSurfaceActions.some((action) => action.available);
 

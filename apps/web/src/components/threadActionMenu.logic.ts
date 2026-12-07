@@ -1,10 +1,12 @@
-import type { ContextMenuItem } from "@t3tools/contracts";
+import type { ContextMenuItem, ScopedThreadRef } from "@t3tools/contracts"; // merge-seam: thread-menu
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import { msg } from "gt-react";
 
 import { m, type MessageResolver } from "../i18n/messages";
+import { mergeThreadMenuItems } from "../merge/threadMenu"; // merge-seam: thread-menu
 
 export type ThreadActionMenuId =
+  | `merge:${string}` // merge-seam: thread-menu
   | "find"
   | "new-thread-on-branch"
   | "filter-by-project"
@@ -132,6 +134,7 @@ export interface ThreadActionMenuState {
   readonly canMoveWorkspace?: boolean;
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
+  readonly mergeThreadRef?: ScopedThreadRef; // merge-seam: thread-menu
 }
 
 /** Local navigation, read markers, and copying remain available to read-only clients. */
@@ -317,6 +320,7 @@ export function buildThreadActionMenuItems(
           },
         ]
       : []),
+    ...mergeThreadMenuItems(state), // merge-seam: thread-menu
     {
       id: "copy",
       label: resolve(msg({ context: "submenu of things to copy" })`Copy`),

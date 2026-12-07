@@ -186,6 +186,7 @@ import { resolveFilterOptions } from "./pullRequestListOptions";
 import { PullRequestGuideTab } from "./PullRequestGuideTab";
 import { guideRunKey, useGuideRunStore } from "./guide/guideRunStore";
 import { useReviewGuideWriter } from "./guide/useReviewGuideWriter";
+import { RequeueExpired } from "../../merge/pullRequests/RequeueExpired"; // merge-seam: scm-ado
 
 import { changeRequestTermKind, type ChangeRequestTermKind } from "./changeRequestTerm";
 
@@ -2275,6 +2276,7 @@ export function PullRequestDetailPanel({
             ) : null}
           </PullRequestDetailTabBar>
         ) : null}
+        <RequeueExpired env={environmentId} detail={detail} /* merge-seam: scm-ado */ />
       </div>
 
       <SourceControlAppAccessNotice

@@ -53,6 +53,7 @@ import {
 } from "@t3tools/client-runtime/state/project-grouping";
 import { buildPhysicalToLogicalProjectKeyMap } from "../sidebarProjectGrouping";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
+import { handleMergeThreadMenu } from "../merge/threadMenu"; // merge-seam: thread-menu
 import { useCopyToClipboard } from "./useCopyToClipboard";
 import { useNewThreadHandler } from "./useHandleNewThread";
 import { useClientSettings } from "./useSettings";
@@ -162,6 +163,7 @@ export function useThreadActionMenu(input: {
       canContinueElsewhere:
         threadCanStartHandoff(thread.handoff) && readCanMoveThreads(threadRef.environmentId),
       canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+      mergeThreadRef: threadRef, // merge-seam: thread-menu
     });
     const run = async (action: ThreadActionMenuId) => {
       const api = readLocalApi();
@@ -178,6 +180,7 @@ export function useThreadActionMenu(input: {
         );
         return;
       }
+      if (handleMergeThreadMenu(action, threadRef)) return; // merge-seam: thread-menu
       if (action.startsWith("snooze:")) {
         const preset =
           action === "snooze:custom"

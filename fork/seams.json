@@ -37,7 +37,7 @@
   {
     "id": "sidebar",
     "file": "apps/web/src/components/Sidebar.tsx",
-    "purpose": "Render fork sidebar sections (Work Tasks, Folders) with the sidebar search query and project scope"
+    "purpose": "Render the fork sidebar sections with the sidebar search query and project scope: Needs you and Work Tasks above the Threads list, Folders (collapsible) below it"
   },
   {
     "id": "thread-menu",
@@ -206,11 +206,6 @@
     "purpose": "The Threads list leaves threads filed in a folder to the fork Folders section and Work Task threads to their task; the sidebar search gets filed threads back (v0.0.10 behaviour)"
   },
   {
-    "id": "folders",
-    "file": "apps/web/src/components/sidebar/SidebarThreadRow.tsx",
-    "purpose": "Export the plain thread row so fork Folders draw filed threads exactly like the Threads list"
-  },
-  {
     "id": "ci-hosted",
     "file": ".github/workflows/ci.yml",
     "purpose": "GitHub-hosted runners, drop Blacksmith apt mirror setup"
@@ -312,7 +307,12 @@
   },
   {
     "id": "work-item-drawer-focus",
-    "file": "apps/web/src/lib/terminalFocus.ts",
-    "purpose": "Inside a Work Task thread the bottom drawer is the ADO item's drawer: entering the thread focuses the item drawer, while a navigation request keeps the thread's own key"
+    "file": "apps/web/src/components/ChatView.tsx",
+    "purpose": "Inside a Work Task thread the bottom drawer is the ADO item's drawer: entering the thread focuses the item drawer"
+  },
+  {
+    "id": "lint-fork",
+    "file": "vite.config.ts",
+    "purpose": "Keep fork UI copy in apps/web/src/merge out of upstream's no-untranslated-copy rule"
   }
 ]

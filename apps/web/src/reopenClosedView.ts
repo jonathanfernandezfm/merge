@@ -1,5 +1,6 @@
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 
+import { openMergeSurface } from "./merge/gitGraph/surface"; // merge-seam: right-panel
 import type { OpenPreviewMutation } from "./browser/openFileInPreview";
 import type { ClosedView, ClosedViewEntry } from "./closedViewStore";
 import { openPreviewSession } from "./components/preview/openPreviewSession";
@@ -165,6 +166,9 @@ export async function reopenClosedView(
       break;
     case "workflow-run":
       return false;
+    case "merge":
+      openMergeSurface(ref, surface.id); // merge-seam: right-panel
+      break;
     default:
       panels.open(ref, surface.kind);
   }

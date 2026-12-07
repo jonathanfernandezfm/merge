@@ -15,6 +15,7 @@ import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { lazy, Suspense } from "react";
 import { LinkedThreadPane } from "./LinkedThreadPane";
 import SideThreadPane from "./SideThreadPane";
+import { MergeRightPanel } from "../../merge/MergeRightPanel"; // merge-seam: right-panel
 import type { ComposerImageAttachment, DraftId } from "../../composerDraftStore";
 import type { ShortcutMatchContext } from "../../keybindings";
 import { trackRequiredChunkLoad } from "../../lib/chunkReloadGuard";
@@ -248,6 +249,17 @@ export function RightPanelSurfaceContent(props: {
             }}
           />
         </Suspense>
+      );
+    case "merge":
+      return (
+        // merge-seam: right-panel
+        <MergeRightPanel
+          id={surface.id}
+          threadRef={threadRef}
+          composerDraftTarget={props.composerDraftTarget}
+          workspaceMutationId={props.workspaceMutationId}
+          workspaceRoot={props.files.workspaceRoot}
+        />
       );
     case "pull-requests":
       return (

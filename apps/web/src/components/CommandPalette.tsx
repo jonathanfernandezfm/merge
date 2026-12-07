@@ -304,6 +304,7 @@ import { readIssueListPreferences } from "~/components/issue/issueListPreference
 import { IssueGlyph } from "~/components/issue/issuePresentation";
 import { useThreadRouteTarget } from "../hooks/useThreadRouteTarget";
 import { threadRecentUse } from "@t3tools/shared/paletteSearch";
+import { mergeCommandPaletteActions } from "../merge/commandPalette"; // merge-seam: command-palette
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
 const EMPTY_BROWSE_ENTRIES: FilesystemBrowseResult["entries"] = [];
@@ -1848,6 +1849,7 @@ function OpenCommandPaletteDialog(props: {
   actionItems.push(changeAppearanceItem);
 
   actionItems.push(themeEditorItem);
+  actionItems.push(...mergeCommandPaletteActions(activeThread, navigate)); // merge-seam: command-palette
 
   if (environments.some((environment) => environment.serverConfig !== null)) {
     actionItems.push({
