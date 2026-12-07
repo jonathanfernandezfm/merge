@@ -1,4 +1,4 @@
-import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import {
@@ -8,13 +8,12 @@ import {
 } from "@t3tools/contracts";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowUpRightIcon,
   BotIcon,
   EllipsisIcon,
-  FactoryIcon,
   GitBranchIcon,
   HandIcon,
   PlusIcon,
+  SquareArrowOutUpRightIcon,
   XIcon,
 } from "lucide-react";
 import { memo, useEffect, useRef, useState } from "react";
@@ -42,7 +41,6 @@ import { environmentThreadShells, threadEnvironment } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { waitForAtomValue } from "~/state/waitForAtomValue";
 import { useFactoryCardAvailability } from "../factory/FactoryStatusCard";
-import { useFactoryCardStore } from "../factory/store";
 import { useCreateWorkTaskThread } from "./actions";
 import { workTaskTabState, type WorkTaskTab, type WorkTaskView } from "./logic";
 import {
@@ -110,14 +108,8 @@ function WorkTaskHeader({
   const taskRef = { environmentId: task.environmentId, taskId: task.id };
   const canOperate = useEnvironmentScope(task.environmentId, AuthOrchestrationOperateScope);
   const archived = task.archivedAt !== null || !canOperate;
-  const { available: factoryAvailable, insight } = useFactoryCardAvailability(view);
+  const { insight } = useFactoryCardAvailability(view);
   const workItemUrl = insight?.workItem?.url ?? null;
-  const factoryThreadKey = activeThreadRef === undefined ? null : scopedThreadKey(activeThreadRef);
-  const factoryOpen = useFactoryCardStore((s) =>
-    factoryThreadKey === null ? false : (s.openByThreadKey[factoryThreadKey] ?? false),
-  );
-  const toggleFactory = useFactoryCardStore((s) => s.toggle);
-  const factoryDisabled = !factoryAvailable || factoryThreadKey === null;
   const clearWaiting = () =>
     void setWaiting({
       environmentId: task.environmentId,
@@ -174,25 +166,6 @@ function WorkTaskHeader({
           {review !== null ? <StateGlyph {...review} /> : null}
         </span>
       ) : null}
-      <Tooltip>
-        <TooltipTrigger render={<span className="inline-flex" />}>
-          <Button
-            size="icon-xs"
-            variant={factoryOpen ? "secondary" : "ghost"}
-            aria-label="Factory status"
-            aria-pressed={factoryOpen}
-            disabled={factoryDisabled}
-            onClick={() => factoryThreadKey !== null && toggleFactory(factoryThreadKey)}
-          >
-            <FactoryIcon />
-          </Button>
-        </TooltipTrigger>
-        <TooltipPopup side="bottom">
-          {factoryAvailable
-            ? "Factory status"
-            : "Factory status needs a linked Azure DevOps work item"}
-        </TooltipPopup>
-      </Tooltip>
       {workItemUrl !== null ? (
         <Tooltip>
           <TooltipTrigger
@@ -205,7 +178,7 @@ function WorkTaskHeader({
             }
           >
             ADO
-            <ArrowUpRightIcon />
+            <SquareArrowOutUpRightIcon />
           </TooltipTrigger>
           <TooltipPopup side="bottom">Open #{insight?.workItem?.id} in Azure DevOps</TooltipPopup>
         </Tooltip>

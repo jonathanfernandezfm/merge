@@ -7,6 +7,7 @@ import {
   factoryCardWorkItem,
   formatDuration,
   formatExpiry,
+  resolveFactoryCardLayout,
   stageActions,
   timelineWindow,
 } from "./logic";
@@ -190,5 +191,31 @@ describe("formatExpiry", () => {
     expect(formatExpiry("2026-12-10", now)).toBe("3 days left");
     expect(formatExpiry("2026-12-08T06:00:00.000Z", now)).toBe("1 day left");
     expect(formatExpiry("2026-12-01", now)).toBe("Expired");
+  });
+});
+
+describe("resolveFactoryCardLayout", () => {
+  it("sits under the details card while both fit", () => {
+    expect(
+      resolveFactoryCardLayout({ containerHeight: 800, placementY: 12, detailsBottom: 300 }),
+    ).toEqual({ kind: "show", top: 308, maxHeight: 480 });
+  });
+  it("hides the details card first when the space below it runs out", () => {
+    expect(
+      resolveFactoryCardLayout({ containerHeight: 450, placementY: 12, detailsBottom: 300 }),
+    ).toEqual({ kind: "hide-details" });
+  });
+  it("takes the details card's place, then closes when even that is too short", () => {
+    expect(
+      resolveFactoryCardLayout({ containerHeight: 450, placementY: 12, detailsBottom: null }),
+    ).toEqual({ kind: "show", top: 12, maxHeight: 426 });
+    expect(
+      resolveFactoryCardLayout({ containerHeight: 200, placementY: 12, detailsBottom: null }),
+    ).toEqual({ kind: "close" });
+  });
+  it("waits for the canvas to be measured", () => {
+    expect(
+      resolveFactoryCardLayout({ containerHeight: 0, placementY: 12, detailsBottom: null }),
+    ).toEqual({ kind: "wait" });
   });
 });

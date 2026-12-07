@@ -196,3 +196,33 @@ export function formatExpiry(expiresAt: string | null, nowMs: number): string {
   if (days <= 0) return "Expired";
   return days === 1 ? "1 day left" : `${days} days left`;
 }
+
+const CARD_GAP = 8;
+const CARD_BOTTOM_MARGIN = 12;
+/** Below this the card shows little more than its header and one step. */
+const MIN_FACTORY_CARD_HEIGHT = 200;
+
+export type FactoryCardLayout =
+  | { readonly kind: "show"; readonly top: number; readonly maxHeight: number }
+  | { readonly kind: "hide-details" }
+  | { readonly kind: "close" }
+  | { readonly kind: "wait" };
+
+/** Under the details card when both fit, alone in its place when only one does, else closed. */
+export function resolveFactoryCardLayout(input: {
+  readonly containerHeight: number;
+  readonly placementY: number;
+  readonly detailsBottom: number | null;
+}): FactoryCardLayout {
+  if (input.containerHeight <= 0) return { kind: "wait" };
+  const room = (top: number) => input.containerHeight - top - CARD_BOTTOM_MARGIN;
+  if (input.detailsBottom !== null) {
+    const top = input.detailsBottom + CARD_GAP;
+    return room(top) >= MIN_FACTORY_CARD_HEIGHT
+      ? { kind: "show", top, maxHeight: room(top) }
+      : { kind: "hide-details" };
+  }
+  return room(input.placementY) >= MIN_FACTORY_CARD_HEIGHT
+    ? { kind: "show", top: input.placementY, maxHeight: room(input.placementY) }
+    : { kind: "close" };
+}

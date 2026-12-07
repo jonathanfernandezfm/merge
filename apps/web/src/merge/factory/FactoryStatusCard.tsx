@@ -11,7 +11,7 @@ import {
   TriangleAlertIcon,
   XIcon,
 } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useChatCanvas } from "~/components/chat/ChatCanvasContext";
 import { Button } from "~/components/ui/button";
@@ -34,13 +34,11 @@ import {
   formatDuration,
   formatExpiry,
   type RailItem,
+  resolveFactoryCardLayout,
   stageActions,
   timelineWindow,
 } from "./logic";
 import { useFactoryCardStore } from "./store";
-
-const GAP = 8;
-const BOTTOM_MARGIN = 12;
 
 export function useFactoryCardAvailability(view: WorkTaskView | null) {
   const insight = useWorkTaskInsights().get(view?.key ?? "");
@@ -63,6 +61,7 @@ export function MergeFactoryStatusCard({ threadRef }: { threadRef: ScopedThreadR
   }
   return (
     <FactoryStatusCardBody
+      threadRef={threadRef as ScopedThreadRef}
       view={view}
       insight={insight}
       detailsOpen={detailsOpen}
@@ -72,11 +71,13 @@ export function MergeFactoryStatusCard({ threadRef }: { threadRef: ScopedThreadR
 }
 
 function FactoryStatusCardBody({
+  threadRef,
   view,
   insight,
   detailsOpen,
   placement,
 }: {
+  threadRef: ScopedThreadRef;
   view: WorkTaskView;
   insight: WorkTaskInsight;
   detailsOpen: boolean;
@@ -102,27 +103,41 @@ function FactoryStatusCardBody({
     return observeResize(aside, measure);
   }, [detailsOpen]);
 
-  if (placement === null) return null;
-  const top = detailsBottom === null ? placement.y : detailsBottom + GAP;
-  const maxHeight = Math.max(120, (canvas?.container.height ?? 0) - top - BOTTOM_MARGIN);
+  const layout = resolveFactoryCardLayout({
+    containerHeight: canvas?.container.height ?? 0,
+    placementY: placement?.y ?? 0,
+    detailsBottom: detailsOpen ? detailsBottom : null,
+  });
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- closes the details card or this one when the measured canvas height no longer fits them; no user action marks that moment
+  useEffect(() => {
+    if (layout.kind === "hide-details") {
+      useRightPanelStore.getState().setThreadPanelOpen(threadRef, "inline", false);
+    } else if (layout.kind === "close") {
+      useFactoryCardStore.getState().close(scopedThreadKey(threadRef));
+    }
+  }, [layout.kind, threadRef]);
+
+  if (placement === null || layout.kind !== "show") return null;
 
   return (
     <aside
       ref={ref}
       data-factory-status-card
       aria-label="Factory status"
-      className="absolute z-20"
-      style={{ right: placement.right, top, width: placement.width, maxHeight }}
+      className="dropdown-glass absolute isolate z-20 flex flex-col overflow-hidden rounded-2xl text-xs"
+      style={{
+        right: placement.right,
+        top: layout.top,
+        width: placement.width,
+        maxHeight: layout.maxHeight,
+      }}
     >
-      <div className="dropdown-glass isolate grid max-h-full grid-rows-[minmax(0,1fr)] overflow-hidden rounded-2xl">
-        <ScrollArea scrollFade className="min-h-0">
-          <div className="flex flex-col text-xs">
-            <CardHeader insight={insight} />
-            <Timeline insight={insight} />
-            <Footer view={view} insight={insight} />
-          </div>
-        </ScrollArea>
-      </div>
+      <CardHeader insight={insight} />
+      <ScrollArea scrollFade className="min-h-0">
+        <Timeline insight={insight} />
+        <Footer view={view} insight={insight} />
+      </ScrollArea>
     </aside>
   );
 }
@@ -141,7 +156,7 @@ function CardHeader({ insight }: { insight: WorkTaskInsight }) {
   const factory = insight.factory;
   const run = factory ? RUN_STATE_PRESENTATION[factory.state] : null;
   return (
-    <div className="flex items-center gap-2 px-3 pt-3 pb-2">
+    <div className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-2">
       <FactoryIcon aria-hidden className="size-3.5 text-muted-foreground" />
       <h2 className="font-medium text-sm">Factory</h2>
       {run !== null ? (
@@ -174,7 +189,7 @@ function Timeline({ insight }: { insight: WorkTaskInsight }) {
     <div className="px-3 pb-2">
       <ol
         aria-label="Factory steps"
-        className="flex flex-col"
+        className="-ms-1.5 flex flex-col ps-1.5"
         style={hidden > 0 ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
       >
         {view.items.map((item, index) => (
@@ -343,20 +358,25 @@ function Rounds({ rounds }: { rounds: readonly FactoryReviewRound[] }) {
               </span>
             ))}
           </span>
-          <span className="ms-auto flex shrink-0 items-center gap-2 tabular-nums">
-            <span className="flex items-center gap-0.5">
-              <CheckIcon aria-hidden className="size-3 text-success-foreground" />
-              {round.fixed}
-              <span className="sr-only">fixed</span>
-            </span>
-            {round.rejected > 0 ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={<span className="ms-auto flex shrink-0 items-center gap-2 tabular-nums" />}
+            >
               <span className="flex items-center gap-0.5">
-                <XIcon aria-hidden className="size-3" />
-                {round.rejected}
-                <span className="sr-only">rejected</span>
+                <CheckIcon aria-hidden className="size-3 text-success-foreground" />
+                {round.fixed}
               </span>
-            ) : null}
-          </span>
+              {round.rejected > 0 ? (
+                <span className="flex items-center gap-0.5">
+                  <XIcon aria-hidden className="size-3" />
+                  {round.rejected}
+                </span>
+              ) : null}
+            </TooltipTrigger>
+            <TooltipPopup side="bottom">
+              {round.fixed} fixed, {round.rejected} rejected as not an issue
+            </TooltipPopup>
+          </Tooltip>
         </li>
       ))}
     </ul>

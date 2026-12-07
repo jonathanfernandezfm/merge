@@ -1,13 +1,17 @@
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { ListTodoIcon } from "lucide-react";
+import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 
 import { Button } from "~/components/ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
+import { sourceControlIcon } from "~/sourceControlPresentation";
 import { useProject, useThreadShell } from "~/state/entities";
+import { FactoryToggle } from "../factory/FactoryToggle";
 import { openMergeSurface } from "../gitGraph/surface";
 import { WORK_ITEMS_SURFACE_ID } from "./state";
 import { useBranchWorkItems } from "./workItemPresentation";
+
+const AzureDevOpsIcon = sourceControlIcon(sourceControlClients.get("azure-devops"));
 
 /** Only server threads in a real project have a checkout to read a branch from. */
 export function WorkItemsChip(props: { thread: ScopedThreadRef }) {
@@ -17,7 +21,12 @@ export function WorkItemsChip(props: { thread: ScopedThreadRef }) {
   );
   const cwd = shell?.worktreePath ?? (project?.isScratch ? null : project?.workspaceRoot);
   if (!cwd) return null;
-  return <BranchWorkItemButton threadRef={props.thread} cwd={cwd} />;
+  return (
+    <>
+      <BranchWorkItemButton threadRef={props.thread} cwd={cwd} />
+      <FactoryToggle threadRef={props.thread} />
+    </>
+  );
 }
 
 /**
@@ -40,7 +49,7 @@ function BranchWorkItemButton(props: { threadRef: ScopedThreadRef; cwd: string }
           />
         }
       >
-        <ListTodoIcon className="size-3.5" />
+        <AzureDevOpsIcon className="size-3.5" />
         <span className="font-mono tabular-nums">#{root.id}</span>
       </TooltipTrigger>
       <TooltipPopup>{root.title}</TooltipPopup>
