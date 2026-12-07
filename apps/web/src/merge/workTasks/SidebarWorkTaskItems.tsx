@@ -2,8 +2,8 @@ import { workItemIdFromBranch, workItemTerminalThreadId } from "@t3tools/contrac
 import * as Schema from "effect/Schema";
 import { memo, type MouseEvent } from "react";
 
-import { SidebarSectionHeader } from "~/components/sidebar/SidebarListMarkers";
 import { ProjectMonogram } from "~/components/ProjectMonogram";
+import { Toggle, ToggleGroup } from "~/components/ui/toggle-group";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { cn } from "~/lib/utils";
 import { deriveProjectIdentity } from "~/projectIdentity";
@@ -17,66 +17,81 @@ import { WorkTaskHoverCard } from "./WorkTaskHoverCard";
 import { useLinkedWorkTasks } from "./state";
 import { WORK_TASK_STATUS_PRESENTATION } from "./statusPresentation";
 
-const SHELVES_KEY = "merge:work-task-shelves:v1";
-const ShelvesSchema = Schema.Struct({
-  working: Schema.Boolean,
-  review: Schema.Boolean,
-  done: Schema.Boolean,
-});
-const DEFAULT_SHELVES = { working: true, review: true, done: false };
-
-// SidebarSectionHeader only offers the Threads list's marker ids; the ids only name the header.
-const SHELVES = [
-  { section: "working", label: "Working", marker: "working-header" },
-  { section: "review", label: "In review", marker: "snoozed-header" },
-  { section: "done", label: "Done", marker: "settled-header" },
+const TAB_KEY = "merge:work-tasks:tab";
+const TABS = [
+  { section: "working", label: "Working", empty: "Nothing in progress" },
+  { section: "review", label: "Review", empty: "Nothing waiting for review" },
+  { section: "done", label: "Done", empty: "Nothing done yet" },
 ] as const;
+type WorkTaskTab = (typeof TABS)[number]["section"];
+const TabSchema = Schema.NullOr(Schema.Literals(["working", "review", "done"]));
 
 /**
- * Items needing you first with no header, then the Working, In review and Done shelves. Outside
- * search the Needs you lane holds the first group, so it arrives here empty.
+ * Working, Review and Done as tabs over one list. Until a tab is picked the first non-empty one
+ * shows. Outside search the Needs you lane holds attention items, so they only arrive here as
+ * search matches, which stay above every tab.
  */
 export function SidebarWorkTaskItems({
   items,
   activeKey,
-  forceExpanded,
+  searching,
   onOpen,
   onContextMenu,
 }: {
   items: ReadonlyArray<WorkTaskItem>;
   activeKey: string | null;
-  /** Matches would hide behind a collapsed shelf. */
-  forceExpanded: boolean;
+  /** While searching, a tab without matches yields to the first one with matches. */
+  searching: boolean;
   onOpen: (view: WorkTaskView) => void;
   onContextMenu: (item: WorkTaskItem, position: { x: number; y: number }) => void;
 }) {
-  const [shelves, setShelves] = useLocalStorage(SHELVES_KEY, DEFAULT_SHELVES, ShelvesSchema);
+  const [storedTab, setStoredTab] = useLocalStorage<WorkTaskTab | null, WorkTaskTab | null>(
+    TAB_KEY,
+    null,
+    TabSchema,
+  );
   const row = useWorkTaskRowRenderer({ activeKey, onOpen, onContextMenu });
+  const counts = new Map(
+    TABS.map(({ section }) => [section, items.filter((item) => item.section === section).length]),
+  );
+  const firstNonEmpty = TABS.find(({ section }) => (counts.get(section) ?? 0) > 0)?.section;
+  const tab =
+    storedTab === null || (searching && counts.get(storedTab) === 0)
+      ? (firstNonEmpty ?? storedTab ?? "working")
+      : storedTab;
+  const attention = items.filter((item) => item.section === "attention");
+  const shown = items.filter((item) => item.section === tab);
+  const empty = TABS.find(({ section }) => section === tab)!.empty;
   return (
-    <ul className="flex flex-col gap-1.5 pb-2">
-      {items.filter((item) => item.section === "attention").map(row)}
-      {SHELVES.map(({ section, label, marker }) => {
-        const shelf = items.filter((item) => item.section === section);
-        if (shelf.length === 0) return null;
-        const expanded = forceExpanded || shelves[section];
-        return (
-          <li key={section} className="list-none">
-            <ul className="flex flex-col gap-1.5">
-              <SidebarSectionHeader
-                marker={marker}
-                label={label}
-                count={shelf.length}
-                toggle={{
-                  expanded,
-                  onToggle: () => setShelves((value) => ({ ...value, [section]: !value[section] })),
-                }}
-              />
-              {expanded ? shelf.map(row) : null}
-            </ul>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="flex flex-col gap-2 pb-2">
+      <ToggleGroup
+        aria-label="Work task status"
+        className="w-full"
+        size="segmented"
+        variant="segmented"
+        value={[tab]}
+        onValueChange={(next) => {
+          const picked = TABS.find(({ section }) => section === next[0])?.section;
+          if (picked) setStoredTab(picked);
+        }}
+      >
+        {TABS.map(({ section, label }) => (
+          <Toggle key={section} value={section} className="flex-1">
+            {label} <span className="tabular-nums opacity-60">{counts.get(section) ?? 0}</span>
+          </Toggle>
+        ))}
+      </ToggleGroup>
+      {attention.length > 0 || shown.length > 0 ? (
+        <ul className="flex flex-col gap-1.5">
+          {attention.map(row)}
+          {shown.map(row)}
+        </ul>
+      ) : (
+        <p className="px-(--sidebar-row-content-inset) py-2 text-xs text-sidebar-muted-foreground/70">
+          {searching ? "No matches here" : empty}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -193,7 +208,8 @@ const SidebarWorkTaskItemRow = memo(function SidebarWorkTaskItemRow({
           onContextMenu={openMenu}
           className={cn(
             ROW_CLASS,
-            "flex-col gap-1 py-2",
+            "flex-col gap-1",
+            single !== null ? "py-2" : "pt-2 pb-1",
             single !== null && active ? ACTIVE_CLASS : IDLE_CLASS,
             item.unseen && "text-sidebar-foreground",
           )}
@@ -211,19 +227,12 @@ const SidebarWorkTaskItemRow = memo(function SidebarWorkTaskItemRow({
             </span>
           </span>
           {single !== null ? (
-            <RepoLine
-              member={single}
-              command={runningCommands.get(single.view.key) ?? null}
-              className="ps-6"
-            />
+            <RepoLine member={single} command={runningCommands.get(single.view.key) ?? null} />
           ) : null}
         </button>
       </WorkTaskHoverCard>
       {single === null ? (
-        <ul
-          aria-label={`${item.title} repositories`}
-          className="flex flex-col gap-px border-t border-sidebar-border/70 py-1"
-        >
+        <ul aria-label={`${item.title} repositories`} className="flex flex-col pb-1">
           {item.members.map((member) => (
             <WorkTaskMemberRow
               key={member.view.key}
@@ -324,7 +333,7 @@ function WorkTaskMemberRow({
         onContextMenu={onContextMenu}
         className={cn(
           ROW_CLASS,
-          "h-7 items-center ps-8.5",
+          "h-6 items-center",
           active ? "bg-sidebar-row-active text-sidebar-foreground" : IDLE_CLASS,
         )}
       >
