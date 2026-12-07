@@ -70,6 +70,7 @@ import { withWorkspaceLease } from "./workspace/workspaceLease.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { isNetworkPath, isWslSharePath } from "@t3tools/shared/path";
+import { mergeWorkTaskOwnsWorktree } from "./merge/workTasks/WorkTaskStore.ts"; // merge-seam: storage-cleanup
 
 const decodeCleanupThread = Schema.decodeUnknownEffect(
   Schema.fromJsonString(OrchestrationV2AppThreadJson),
@@ -1568,6 +1569,9 @@ const make = Effect.gen(function* () {
                 key === worktreeKey ? Effect.succeed(false) : occupies(guardedPaths, key),
               ).pipe(Effect.map((nested) => nested.length));
         if (!exists) return;
+        // merge-seam: storage-cleanup
+        if (yield* mergeWorkTaskOwnsWorktree(worktreePath, { sql, fs, path }))
+          return keep("owned by a Work Task"); // merge-seam: storage-cleanup
         if (deleted && !settings.worktreeOnDelete) return keep("no rules apply");
         const elsewhere = yield* threadsElsewhereInFolder(liveKeys);
         if (elsewhere > 0 || (members.length > 1 && worktreeOwner(members) === undefined))

@@ -37,6 +37,7 @@ import * as Stream from "effect/Stream";
 
 import type * as OrchestrationEventStore from "../persistence/OrchestrationEventStore.ts";
 import { bufferLatestLiveStream } from "./LiveStreamBudget.ts";
+import { mergeWorkTaskThreadIds } from "../merge/workTasks/linkedThreadIds.ts"; // merge-seam: shell-keep-work-task-threads
 import type { ActiveShellIndexEntry } from "./ProjectionStore.ts";
 import type { ShellChanges } from "./ShellChangeLog.ts";
 
@@ -340,6 +341,7 @@ function omitOlderSettledShellsWith(
     (thread) =>
       !isOlderSettledThreadShell(thread, beforeMs) ||
       thread.pinnedAt != null ||
+      mergeWorkTaskThreadIds.has(thread.id) || // merge-seam: shell-keep-work-task-threads
       (thread.snoozedUntil != null && DateTime.toEpochMillis(thread.snoozedUntil) > nowMs) ||
       isLiveSubagentShell(thread) ||
       ancestorIds.has(thread.id) ||
@@ -431,6 +433,7 @@ function shellSubscriberThreadIds(
           beforeMs === undefined ||
           !isOlderSettledThreadShell(entry, beforeMs) ||
           entry.pinnedAt != null ||
+          mergeWorkTaskThreadIds.has(entry.id) || // merge-seam: shell-keep-work-task-threads
           entry.snoozedUntil != null ||
           entry.mayBeLive ||
           entry.hasRemoteTasks ||

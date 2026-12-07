@@ -5908,6 +5908,14 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                       remarksThrough: startedAt,
                       remarkIds: [],
                       wakes: 0,
+                      // merge-seam: pr-watch-resume (Work Task hold: deliver held remarks, keep the wake count)
+                      ...(command.type === "thread.pull-request.watch" &&
+                        command.resumeRemarksFromEndedWatch &&
+                        existing.endedWatch && {
+                          remarksThrough: existing.endedWatch.remarksThrough,
+                          remarkIds: existing.endedWatch.remarkIds,
+                          wakes: existing.endedWatch.wakes,
+                        }), // merge-seam: pr-watch-resume
                     },
                     command.until,
                   );

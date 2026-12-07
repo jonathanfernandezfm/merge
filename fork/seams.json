@@ -1,0 +1,318 @@
+[
+  {
+    "id": "migrations",
+    "file": "apps/server/src/persistence/Migrations.ts",
+    "purpose": "Move v0.0.10 fork rows out of effect_sql_migrations, then run fork migrations from merge_fork_migrations"
+  },
+  {
+    "id": "server-layer",
+    "file": "apps/server/src/server.ts",
+    "purpose": "Merge fork services into the runtime core layer"
+  },
+  {
+    "id": "rpc-group",
+    "file": "packages/contracts/src/rpc.ts",
+    "purpose": "Merge MergeRpcGroup into WsRpcGroup, so server and client see fork RPCs"
+  },
+  {
+    "id": "contracts-export",
+    "file": "packages/contracts/src/index.ts",
+    "purpose": "Export fork contracts (MergeRpcGroup, MERGE_WS_METHODS)"
+  },
+  {
+    "id": "rpc-group-handlers",
+    "file": "apps/server/src/ws.ts",
+    "purpose": "Spread fork RPC handlers into the WS handler map"
+  },
+  {
+    "id": "rpc-group-scopes",
+    "file": "apps/server/src/auth/RpcAuthorization.ts",
+    "purpose": "Spread fork RPC required scopes"
+  },
+  {
+    "id": "rpc-group-aggregates",
+    "file": "apps/server/src/observability/RpcInstrumentation.ts",
+    "purpose": "Spread fork RPC metric aggregates"
+  },
+  {
+    "id": "sidebar",
+    "file": "apps/web/src/components/Sidebar.tsx",
+    "purpose": "Render fork sidebar sections (Work Tasks, Folders) with the sidebar search query and project scope"
+  },
+  {
+    "id": "thread-menu",
+    "file": "apps/web/src/components/threadActionMenu.logic.ts",
+    "purpose": "Widen menu id, carry the thread ref in the menu state, and spread fork thread menu items"
+  },
+  {
+    "id": "thread-menu",
+    "file": "apps/web/src/components/Sidebar.tsx",
+    "purpose": "Pass the thread ref to the menu and delegate fork thread menu clicks"
+  },
+  {
+    "id": "thread-menu",
+    "file": "apps/web/src/hooks/useThreadActionMenu.ts",
+    "purpose": "Chat header thread menu: pass the thread ref and delegate fork thread menu clicks"
+  },
+  {
+    "id": "right-panel",
+    "file": "apps/web/src/rightPanelStore.ts",
+    "purpose": "One merge surface kind"
+  },
+  {
+    "id": "right-panel",
+    "file": "apps/web/src/reopenClosedView.ts",
+    "purpose": "Reopen fork surfaces through openMergeSurface"
+  },
+  {
+    "id": "right-panel",
+    "file": "apps/web/src/components/RightPanelTabs.tsx",
+    "purpose": "Fork surface tab label"
+  },
+  {
+    "id": "right-panel",
+    "file": "apps/web/src/components/chat/RightPanelSurfaceContent.tsx",
+    "purpose": "Render MergeRightPanel for merge surfaces"
+  },
+  {
+    "id": "command-palette",
+    "file": "apps/web/src/components/CommandPalette.tsx",
+    "purpose": "Append fork command palette actions (Work Tasks, Git graph, work items); passes navigate"
+  },
+  {
+    "id": "settings",
+    "file": "apps/web/src/components/settings/settingsSearch.ts",
+    "purpose": "Merge settings path, label, nav entry and search scope"
+  },
+  {
+    "id": "settings",
+    "file": "apps/web/src/components/settings/SettingsSidebarNav.tsx",
+    "purpose": "Merge settings nav icon"
+  },
+  {
+    "id": "routes",
+    "file": "apps/web/src/routes/_chat.settings.merge.tsx",
+    "purpose": "Fork settings route file; regenerates routeTree.gen.ts"
+  },
+  {
+    "id": "theme",
+    "file": "packages/shared/src/themePalettes.ts",
+    "purpose": "Register the merge built-in theme (id stays merge so stored preferences keep decoding)"
+  },
+  {
+    "id": "theme",
+    "file": "apps/web/index.html",
+    "purpose": "Boot-time copy of the merge palette and reserved id"
+  },
+  {
+    "id": "theme",
+    "file": "apps/web/src/components/settings/ThemeSettings.tsx",
+    "purpose": "List the Merge theme first among the built-in theme cards"
+  },
+  {
+    "id": "provider-baseline",
+    "file": "apps/server/src/provider/providerCompatibility.ts",
+    "purpose": "Evaluate manifest t3CodeRange against the upstream release the fork tracks, not Merge's own version"
+  },
+  {
+    "id": "scm-ado",
+    "file": "packages/source-control-azure-devops/src/server/AzureDevOpsPullRequestProvider.ts",
+    "purpose": "Fill Azure DevOps checks from branch policies and review threads from file threads"
+  },
+  {
+    "id": "work-items",
+    "file": "apps/web/src/components/chat/ChatHeader.tsx",
+    "purpose": "Header chip for the branch's Azure Boards work item; opens the work items panel"
+  },
+  {
+    "id": "scm-ado",
+    "file": "apps/web/src/components/pullRequest/PullRequestDetailPanel.tsx",
+    "purpose": "Re-queue button for expired Azure DevOps build policies"
+  },
+  {
+    "id": "storage-cleanup",
+    "file": "apps/server/src/storageCleanup.ts",
+    "purpose": "Keep a worktree owned by an active Work Task, whatever cleanup rule applies"
+  },
+  {
+    "id": "mcp-tools",
+    "file": "apps/server/src/mcp/McpHttpServer.ts",
+    "purpose": "Register the fork MCP toolkit (create_work_task) in layerTools"
+  },
+  {
+    "id": "thread-launch-setup",
+    "file": "apps/server/src/orchestration-v2/ThreadLaunchService.ts",
+    "purpose": "existing_worktree launches can skip the project setup script, so only a Work Task's first thread runs it"
+  },
+  {
+    "id": "thread-launch-setup",
+    "file": "apps/server/src/orchestration-v2/ThreadLaunchService.test.ts",
+    "purpose": "Test that skipSetupScript skips the setup script"
+  },
+  {
+    "id": "context-budget",
+    "file": "apps/server/src/provider/agentContextBudget.json",
+    "purpose": "mcpToolListJsonBytes includes create_work_task",
+    "check": "measured"
+  },
+  {
+    "id": "pr-watch-resume",
+    "file": "packages/contracts/src/orchestrationV2.ts",
+    "purpose": "Optional resumeRemarksFromEndedWatch on thread.pull-request.watch. The Work Task reactor sets it when a hold ends; WS clients can also send it (harmless: it only resumes their own ended watch)"
+  },
+  {
+    "id": "pr-watch-resume",
+    "file": "apps/server/src/orchestration-v2/Orchestrator.ts",
+    "purpose": "A re-watch with resumeRemarksFromEndedWatch keeps endedWatch's remark cursor and wake count, so held comments arrive once and a hold never resets the bot-loop limit"
+  },
+  {
+    "id": "pr-watch-resume",
+    "file": "apps/server/src/orchestration-v2/runtimeLayer.test.ts",
+    "purpose": "Test that a resumed re-watch delivers remarks from the unwatched gap once, and a plain re-watch does not"
+  },
+  {
+    "id": "chat-header",
+    "file": "apps/web/src/components/ChatView.tsx",
+    "purpose": "Work Task bar (header, setup steps, thread tabs) under the chat header; null outside a Work Task"
+  },
+  {
+    "id": "routes",
+    "file": "apps/web/src/routes/_chat.work-tasks.index.tsx",
+    "purpose": "Work Taskboard route file; regenerates routeTree.gen.ts"
+  },
+  {
+    "id": "routes",
+    "file": "apps/web/src/routes/_chat.work-tasks.$environmentId.$taskId.tsx",
+    "purpose": "Work Task page route file; regenerates routeTree.gen.ts"
+  },
+  {
+    "id": "thread-delete-worktree",
+    "file": "apps/web/src/hooks/useThreadActions.ts",
+    "purpose": "Deleting a thread never offers to remove a worktree a live Work Task owns"
+  },
+  {
+    "id": "client-subscribe",
+    "file": "packages/client-runtime/src/rpc/client.ts",
+    "purpose": "merge.workTasks.subscribe, merge.workTasks.insights and merge.folders.subscribe join the typed subscription tags"
+  },
+  {
+    "id": "work-task-dialogs",
+    "file": "apps/web/src/routes/_chat.tsx",
+    "purpose": "Mount the Work Task dialogs host (which also hosts folder dialogs) in the always-mounted chat layout"
+  },
+  {
+    "id": "folders",
+    "file": "apps/web/src/components/Sidebar.tsx",
+    "purpose": "The Threads list leaves threads filed in a folder to the fork Folders section and Work Task threads to their task; the sidebar search gets filed threads back (v0.0.10 behaviour)"
+  },
+  {
+    "id": "folders",
+    "file": "apps/web/src/components/sidebar/SidebarThreadRow.tsx",
+    "purpose": "Export the plain thread row so fork Folders draw filed threads exactly like the Threads list"
+  },
+  {
+    "id": "ci-hosted",
+    "file": ".github/workflows/ci.yml",
+    "purpose": "GitHub-hosted runners, drop Blacksmith apt mirror setup"
+  },
+  {
+    "id": "ci-fork-checks",
+    "file": ".github/workflows/ci.yml",
+    "purpose": "fork job: fork tests, check-seams, brand --check; added to the Check gate"
+  },
+  {
+    "id": "release-fork",
+    "file": ".github/workflows/release.yml",
+    "purpose": "hosted runners, GITHUB_TOKEN finalize, no schedule/relay/Clerk/npm/AUR/Vercel/marketing jobs, Discord job kept but gated on vars.DISCORD_RELEASE_ANNOUNCEMENTS, Merge release name and notes"
+  },
+  {
+    "id": "release-desktop-fork",
+    "file": ".github/workflows/release-desktop.yml",
+    "purpose": "drop Clerk/relay inputs and env, apt mirror step, Clerk passkey var"
+  },
+  {
+    "id": "windows-tests-fork",
+    "file": ".github/workflows/windows-tests.yml",
+    "purpose": "GitHub-hosted Windows runner"
+  },
+  {
+    "id": "mobile-eas-preview-fork",
+    "file": ".github/workflows/mobile-eas-preview.yml",
+    "purpose": "GitHub-hosted runner"
+  },
+  {
+    "id": "mobile-eas-production-fork",
+    "file": ".github/workflows/mobile-eas-production.yml",
+    "purpose": "GitHub-hosted runner, drop upstream-repo guard"
+  },
+  {
+    "id": "knip-fork",
+    "file": "knip.jsonc",
+    "purpose": "Drop the knip entry for the removed thread-transfer-report script"
+  },
+  {
+    "id": "ci-test-parallelism",
+    "file": ".github/workflows/ci.yml",
+    "purpose": "Test job timeout 20 minutes for hosted runners"
+  },
+  {
+    "id": "ci-test-parallelism-limit",
+    "file": ".github/workflows/ci.yml",
+    "purpose": "Test concurrency limit 2 for hosted runners"
+  },
+  {
+    "id": "release-test-parallelism",
+    "file": ".github/workflows/release.yml",
+    "purpose": "Release test job timeout 20 minutes"
+  },
+  {
+    "id": "release-test-parallelism-limit",
+    "file": ".github/workflows/release.yml",
+    "purpose": "Release test concurrency limit 2"
+  },
+  {
+    "id": "worktree-path",
+    "file": "apps/server/src/vcs/GitVcsDriverCore.ts",
+    "purpose": "Worktree folder names replace every URL-significant character (like #), not only '/', so dev servers can load files from them"
+  },
+  {
+    "id": "settle-skip-work-tasks",
+    "file": "apps/server/src/orchestration-v2/ThreadSettlementService.ts",
+    "purpose": "Work Task threads never auto-settle"
+  },
+  {
+    "id": "shell-keep-work-task-threads",
+    "file": "apps/server/src/orchestration-v2/ShellStream.ts",
+    "purpose": "Shell snapshot always includes Work Task threads, even older settled ones"
+  },
+  {
+    "id": "work-item-drawer-ref",
+    "file": "apps/web/src/components/ChatView.tsx",
+    "purpose": "Inside a Work Task thread the bottom drawer is the ADO item's drawer"
+  },
+  {
+    "id": "work-item-drawer-actions",
+    "file": "apps/web/src/components/chat/useChatTerminalActions.ts",
+    "purpose": "Inside a Work Task thread the bottom drawer is the ADO item's drawer"
+  },
+  {
+    "id": "work-item-drawer-mount",
+    "file": "apps/web/src/components/chat/ChatTerminalDrawers.tsx",
+    "purpose": "Inside a Work Task thread the bottom drawer is the ADO item's drawer"
+  },
+  {
+    "id": "work-item-drawer-launch",
+    "file": "apps/web/src/components/PersistentThreadTerminals.tsx",
+    "purpose": "Inside a Work Task thread the bottom drawer is the ADO item's drawer"
+  },
+  {
+    "id": "work-item-drawer-launcher",
+    "file": "apps/web/src/components/terminal/useThreadTerminalActions.ts",
+    "purpose": "Inside a Work Task thread the bottom drawer is the ADO item's drawer: item drawer launches take their project and worktree from the active thread"
+  },
+  {
+    "id": "work-item-drawer-focus",
+    "file": "apps/web/src/lib/terminalFocus.ts",
+    "purpose": "Inside a Work Task thread the bottom drawer is the ADO item's drawer: entering the thread focuses the item drawer, while a navigation request keeps the thread's own key"
+  }
+]

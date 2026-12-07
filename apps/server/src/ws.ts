@@ -343,6 +343,7 @@ import * as AgentSessionScanner from "./project/AgentSessionScanner.ts";
 import * as AgentSessionImporter from "./project/AgentSessionImporter.ts";
 import * as UsageLimitSources from "./usage/UsageLimitSources.ts";
 import { requestUrl } from "./requestUrl.ts";
+import { mergeRpcHandlers } from "./merge/rpc/handlers.ts"; // merge-seam: rpc-group-handlers
 
 const CONFIG_DISCOVERY_TIMEOUT = Duration.seconds(5);
 const isProviderUploadFeedbackError = Schema.is(ProviderUploadFeedbackError);
@@ -2638,6 +2639,7 @@ export const layerWsRpc = (
       );
 
       const handlers = ServerWsRpcGroup.of({
+        ...mergeRpcHandlers, // merge-seam: rpc-group-handlers
         [WS_METHODS.issuesList]: (input) => issues.list(input),
         [WS_METHODS.issuesDetail]: (input) => issues.detail(input),
         [WS_METHODS.issuesComments]: (input) => issues.comments(input),

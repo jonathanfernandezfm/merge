@@ -3881,6 +3881,7 @@ export const OrchestrationV2Command = Schema.Union([
      * looked. A stopped link whose last ended watch differs was stopped since, and stays stopped.
      */
     expectedEndedWatch: Schema.optional(Schema.NullOr(IsoDateTime)),
+    resumeRemarksFromEndedWatch: Schema.optional(Schema.Boolean), // merge-seam: pr-watch-resume
     link: Schema.optional(
       Schema.Struct({
         url: TrimmedNonEmptyString,

@@ -125,6 +125,8 @@ import * as MessageHandlers from "./toolkits/message/handlers.ts";
 import { HtmlPreviewTool, HtmlPreviewToolkit, HtmlRenderToolkit } from "./toolkits/html/tools.ts";
 import { MCP_HTTP_PATH } from "../httpCors.ts";
 import { requestUrl } from "../requestUrl.ts";
+import { MergeToolkit } from "../merge/workTasks/mcp/tools.ts"; // merge-seam: mcp-tools
+import { MergeToolkitHandlers } from "../merge/workTasks/mcp/handlers.ts"; // merge-seam: mcp-tools
 import { routineSpan } from "@t3tools/shared/observability";
 
 const mcpResourceMetadataUrl = (request: HttpServerRequest.HttpServerRequest) =>
@@ -1682,6 +1684,7 @@ export const layerTools = Layer.mergeAll(
   layerDeviceToolkit,
   layerHtmlToolkit,
   layerMessageToolkit,
+  toolkitRegistration(MergeToolkit, MergeToolkitHandlers), // merge-seam: mcp-tools
 );
 
 const enabledWhenFallbackClient = {
