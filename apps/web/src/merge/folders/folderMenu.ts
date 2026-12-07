@@ -15,7 +15,7 @@ import type { EnvironmentFolder } from "./logic";
 
 type FolderMenuItemId = "rename" | "change-color" | "delete" | `color:${FolderColor}`;
 
-export function folderContextMenuItems(input: {
+function folderContextMenuItems(input: {
   readonly color: FolderColor;
   readonly canOperate: boolean;
 }): ReadonlyArray<ContextMenuItem<FolderMenuItemId>> {
