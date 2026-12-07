@@ -213,12 +213,12 @@
   {
     "id": "ci-fork-checks",
     "file": ".github/workflows/ci.yml",
-    "purpose": "fork job: fork tests, check-seams, brand --check; added to the Check gate"
+    "purpose": "fork job: fork tests and check-seams; added to the Check gate"
   },
   {
     "id": "release-fork",
     "file": ".github/workflows/release.yml",
-    "purpose": "hosted runners, GITHUB_TOKEN finalize, no schedule/relay/Clerk/npm/AUR/Vercel/marketing jobs, Discord job kept but gated on vars.DISCORD_RELEASE_ANNOUNCEMENTS, Merge release name and notes"
+    "purpose": "hosted runners, GITHUB_TOKEN finalize, no schedule/relay/Clerk/npm/AUR/Vercel/marketing jobs, no Play APK mirror, Discord job kept but gated on vars.DISCORD_RELEASE_ANNOUNCEMENTS"
   },
   {
     "id": "release-desktop-fork",
@@ -231,19 +231,9 @@
     "purpose": "GitHub-hosted Windows runner"
   },
   {
-    "id": "mobile-eas-preview-fork",
-    "file": ".github/workflows/mobile-eas-preview.yml",
-    "purpose": "GitHub-hosted runner"
-  },
-  {
-    "id": "mobile-eas-production-fork",
-    "file": ".github/workflows/mobile-eas-production.yml",
-    "purpose": "GitHub-hosted runner, drop upstream-repo guard"
-  },
-  {
     "id": "knip-fork",
     "file": "knip.jsonc",
-    "purpose": "Drop the knip entry for the removed thread-transfer-report script"
+    "purpose": "Drop the knip entries for the removed thread-transfer-report and pr-limits scripts"
   },
   {
     "id": "ci-test-parallelism",
@@ -445,5 +435,10 @@
     "file": "assets/prod/t3-black-windows.ico",
     "check": "measured",
     "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "release-smoke-fork",
+    "file": "scripts/release-smoke.ts",
+    "purpose": "Drop the relay-state-output test run (relay release job removed)"
   }
 ]
