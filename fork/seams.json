@@ -482,5 +482,26 @@
     "id": "release-repo",
     "file": "apps/mobile/src/features/settings/environment-maintenance.test.ts",
     "purpose": "Release feed fixture uses the fork's releases"
+  },
+  {
+    "id": "app-identity",
+    "file": "scripts/build-desktop-artifact.ts",
+    "purpose": "Merge's own app id, name and keychain name, so installs and updates never replace T3 Code or land beside Merge"
+  },
+  {
+    "id": "app-identity",
+    "file": "apps/desktop/src/app/DesktopEnvironment.ts",
+    "purpose": "Merge's own app id, name and keychain name, so installs and updates never replace T3 Code or land beside Merge"
+  },
+  {
+    "id": "app-identity",
+    "file": "apps/desktop/scripts/electron-launcher.mjs",
+    "purpose": "Merge's own app id, name and keychain name, so installs and updates never replace T3 Code or land beside Merge"
+  },
+  {
+    "id": "app-identity",
+    "file": "apps/desktop/package.json",
+    "purpose": "productName \"Merge\"",
+    "check": "measured"
   }
 ]
