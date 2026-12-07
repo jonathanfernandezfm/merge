@@ -38,7 +38,9 @@ export const SidebarFolderThreads = memo(function SidebarFolderThreads({
           void openMenu({ x: event.clientX, y: event.clientY });
         }}
       >
-        <FolderGlyph color={color} className="size-4 text-sidebar-muted-foreground" />
+        <span className="flex text-sidebar-muted-foreground">
+          <FolderGlyph color={color} className="size-4" />
+        </span>
         <h2 className="min-w-0 flex-1 truncate text-sm font-medium text-sidebar-foreground/75">
           {view.folder.title}
         </h2>

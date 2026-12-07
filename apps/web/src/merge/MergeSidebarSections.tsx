@@ -1,5 +1,7 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 
+import { Button } from "~/components/ui/button";
+
 import { SidebarSectionTitle } from "./SidebarSectionTitle";
 import { SidebarFolderThreads } from "./folders/SidebarFolders";
 import { useMergeUnfiledThreads } from "./folders/state";
@@ -9,7 +11,8 @@ import { useWithoutNeedsYou } from "./needsYou/state";
 import { folderThreadMenu } from "./folders/threadMenu";
 import { registerMergeThreadMenu } from "./threadMenu";
 import { SidebarWorkTasks } from "./workTasks/SidebarWorkTasks";
-import { useThreadsOutsideWorkTasks } from "./workTasks/state";
+import { useThreadsOutsideWorkTasks, useWorkTaskItems } from "./workTasks/state";
+import { openNewWorkTaskDialog } from "./workTasks/WorkTaskDialogs";
 
 // The sidebar seam always loads with the chat layout, before any thread menu opens.
 registerMergeThreadMenu(folderThreadMenu);
@@ -36,6 +39,7 @@ export function MergeSidebarSections({
       {workTasksEnabled && (searching || view.kind === "work-tasks") ? (
         <SidebarWorkTasks searchQuery={searchQuery} />
       ) : null}
+      {!searching && view.kind === "work-tasks" ? <NoWorkTasks /> : null}
       {!searching && folder ? <SidebarFolderThreads view={folder} /> : null}
       {searching || view.kind === "threads" ? (
         <div className="shrink-0 px-(--sidebar-content-inset)">
@@ -43,6 +47,24 @@ export function MergeSidebarSections({
         </div>
       ) : null}
     </>
+  );
+}
+
+/** The Work tasks view's way in when no task exists yet; the list itself renders nothing then. */
+function NoWorkTasks() {
+  if (useWorkTaskItems().length > 0) return null;
+  return (
+    <div className="flex shrink-0 flex-col gap-1 px-(--sidebar-content-inset)">
+      <SidebarSectionTitle label="Work tasks" />
+      <div className="flex flex-col items-start gap-3 px-(--sidebar-row-content-inset) pb-2">
+        <p className="text-sm text-sidebar-muted-foreground/80">
+          A work task groups the threads, branches and worktrees for one piece of work.
+        </p>
+        <Button size="sm" variant="outline" onClick={() => openNewWorkTaskDialog()}>
+          New work task
+        </Button>
+      </div>
+    </div>
   );
 }
 
