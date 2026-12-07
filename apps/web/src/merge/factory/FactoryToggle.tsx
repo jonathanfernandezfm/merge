@@ -2,7 +2,7 @@ import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { FactoryIcon } from "lucide-react";
 
-import { Button } from "~/components/ui/button";
+import { Toggle } from "~/components/ui/toggle";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
 import { useThreadWorkTask } from "../workTasks/state";
 import { useFactoryCardAvailability } from "./FactoryStatusCard";
@@ -18,17 +18,18 @@ export function FactoryToggle({ threadRef }: { threadRef: ScopedThreadRef }) {
   if (view === null) return null;
   return (
     <Tooltip>
-      <TooltipTrigger render={<span className="inline-flex shrink-0" />}>
-        <Button
-          size="icon-xs"
-          variant={open ? "secondary" : "ghost"}
+      <TooltipTrigger render={<span className="flex shrink-0" />}>
+        <Toggle
+          className="shrink-0 [-webkit-app-region:no-drag]"
+          variant="ghost"
+          size="sm"
+          pressed={open}
+          onPressedChange={() => toggle(key)}
           aria-label="Factory status"
-          aria-pressed={open}
           disabled={!available}
-          onClick={() => toggle(key)}
         >
-          <FactoryIcon />
-        </Button>
+          <FactoryIcon className="size-4" />
+        </Toggle>
       </TooltipTrigger>
       <TooltipPopup side="bottom">
         {available ? "Factory status" : "Factory status needs a linked Azure DevOps work item"}
