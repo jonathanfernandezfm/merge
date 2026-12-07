@@ -21,7 +21,13 @@ export const WorkTaskPullRequestFacts = Schema.Struct({
   review: Schema.Literals(["approved", "changes-requested", "pending", "none"]),
   checks: Schema.Literals(["passing", "failing", "pending", "none"]),
   mergeConflicts: Schema.Boolean,
+  /** Open threads whose last word is not the PR author's: the ones waiting on the author. */
   unresolvedComments: NonNegativeInt,
+  /**
+   * The ball is back with the reviewers: every thread is resolved, or the head commit is newer
+   * than their last comment. A standing changes-requested vote is then stale. Absent reads false.
+   */
+  feedbackAddressed: Schema.optional(Schema.Boolean),
   syncedAt: IsoDateTime,
 });
 export type WorkTaskPullRequestFacts = typeof WorkTaskPullRequestFacts.Type;

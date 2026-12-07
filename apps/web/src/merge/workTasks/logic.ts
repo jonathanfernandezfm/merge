@@ -162,7 +162,14 @@ function workTaskPullRequestSummary(
     };
   }
   const legacy = task.legacyPullRequest;
-  return legacy && { ...legacy, mergeConflicts: false, unresolvedComments: 0 };
+  return (
+    legacy && {
+      ...legacy,
+      mergeConflicts: false,
+      unresolvedComments: 0,
+      feedbackAddressed: false,
+    }
+  );
 }
 
 function latestWorkTaskThread(tabs: ReadonlyArray<WorkTaskTab>): EnvironmentThreadShell | null {

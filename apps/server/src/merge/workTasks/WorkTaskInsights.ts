@@ -26,6 +26,7 @@ import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as ProjectionStore from "../../orchestration-v2/ProjectionStore.ts";
 import { PullRequestService } from "../../pullRequest/PullRequestService.ts";
 import { forkParked } from "../../serverActivation.ts";
+import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { azJson, branchWorkItems } from "../workItems/workItems.ts";
 import { pullRequestFacts } from "./pullRequestFacts.ts";
 import { WorkTaskStore } from "./WorkTaskStore.ts";
@@ -60,6 +61,35 @@ const readAzureDevOpsReviewDecision = (
     Effect.map((raw) => decodeAzureDevOpsReviewDecision(raw) ?? null),
     Effect.orElseSucceed(() => null),
   );
+
+/**
+ * The PR head commit's committer date from the local clone. Azure lists no commits on a PR, and
+ * the fix commits are made here, so a rebase or amend after the review moves it on too.
+ */
+const readHeadCommittedAt = (cwd: string, sha: string | undefined): Effect.Effect<string | null> =>
+  sha === undefined
+    ? Effect.succeed(null)
+    : Effect.serviceOption(GitVcsDriver.GitVcsDriver).pipe(
+        Effect.flatMap((git) =>
+          git._tag === "None"
+            ? Effect.succeed(null)
+            : git.value
+                .execute({
+                  operation: "WorkTaskInsights.readHeadCommittedAt",
+                  cwd,
+                  args: ["show", "-s", "--format=%cI", sha],
+                  allowNonZeroExit: true,
+                })
+                .pipe(
+                  Effect.map((result) =>
+                    result.exitCode === 0 && result.stdout.trim().length > 0
+                      ? result.stdout.trim()
+                      : null,
+                  ),
+                ),
+        ),
+        Effect.orElseSucceed(() => null),
+      );
 
 interface Cached<A> {
   readonly at: number;
@@ -189,8 +219,17 @@ export const make = Effect.fn("WorkTaskInsights.make")(function* (
                 .summary(ref)
                 .pipe(Effect.map((summary) => summary.reviewDecision ?? null))
           ).pipe(
-            Effect.map((reviewDecision) =>
-              pullRequestFacts(detail, { reviewDecision }, activity, DateTime.formatIso(now)),
+            Effect.zip(readHeadCommittedAt(detail.workspaceRoot, detail.headSha), {
+              concurrent: true,
+            }),
+            Effect.map(([reviewDecision, headCommittedAt]) =>
+              pullRequestFacts(
+                detail,
+                { reviewDecision },
+                activity,
+                DateTime.formatIso(now),
+                headCommittedAt,
+              ),
             ),
           ),
         ),

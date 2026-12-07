@@ -1,7 +1,12 @@
 import { assert, describe, it } from "@effect/vitest";
 import type { PullRequestCheck, PullRequestDetail } from "@t3tools/contracts";
 
-import { countUnresolvedThreads, pullRequestFacts, rollupChecks } from "./pullRequestFacts.ts";
+import {
+  countUnresolvedThreads,
+  feedbackAddressed,
+  pullRequestFacts,
+  rollupChecks,
+} from "./pullRequestFacts.ts";
 
 const check = (over: Partial<PullRequestCheck>): PullRequestCheck => ({
   name: "c",
@@ -11,7 +16,13 @@ const check = (over: Partial<PullRequestCheck>): PullRequestCheck => ({
   required: true,
   ...over,
 });
-const thread = (isResolved: boolean) => ({ id: "t", isResolved }) as never;
+const actor = (login: string) => ({ login, name: null, avatarUrl: null });
+const thread = (isResolved: boolean, ...said: Array<[string, string]>) =>
+  ({
+    id: "t",
+    isResolved,
+    comments: said.map(([login, createdAt]) => ({ author: actor(login), createdAt })),
+  }) as never;
 
 describe("rollupChecks", () => {
   it("required failing beats optional", () => {
@@ -44,6 +55,32 @@ describe("countUnresolvedThreads", () => {
       2,
     );
   });
+  it("skips threads the PR author answered last", () => {
+    const answered = thread(false, ["rev", "2026-11-01T00:00:00Z"], ["me", "2026-11-02T00:00:00Z"]);
+    const open = thread(false, ["me", "2026-11-01T00:00:00Z"], ["rev", "2026-11-02T00:00:00Z"]);
+    assert.equal(countUnresolvedThreads({ reviewThreads: [answered, open] }, "me"), 1);
+  });
+});
+
+describe("feedbackAddressed", () => {
+  const review = thread(false, ["rev", "2026-11-10T00:00:00Z"]);
+  it("all threads resolved", () => {
+    assert.isTrue(feedbackAddressed({ reviewThreads: [thread(true)] }, "me", null));
+    assert.isFalse(feedbackAddressed({ reviewThreads: [] }, "me", null));
+  });
+  it("head commit newer than the reviewers' last comment", () => {
+    assert.isTrue(
+      feedbackAddressed({ reviewThreads: [review] }, "me", "2026-11-10T02:00:00+01:00"),
+    );
+    assert.isFalse(
+      feedbackAddressed({ reviewThreads: [review] }, "me", "2026-11-10T00:30:00+01:00"),
+    );
+  });
+  it("a bare vote with no comment stays standing", () => {
+    assert.isFalse(
+      feedbackAddressed({ reviewThreads: [], comments: [] }, "me", "2026-11-10T00:00:00Z"),
+    );
+  });
 });
 
 describe("pullRequestFacts", () => {
@@ -67,6 +104,7 @@ describe("pullRequestFacts", () => {
       checks: "none",
       mergeConflicts: true,
       unresolvedComments: 0,
+      feedbackAddressed: false,
       syncedAt: "2026-11-17T00:00:00.000Z",
     });
   });

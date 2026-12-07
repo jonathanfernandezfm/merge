@@ -93,6 +93,8 @@ export interface WorkTaskPullRequestView {
   readonly review: WorkTaskReviewState;
   readonly mergeConflicts: boolean;
   readonly unresolvedComments: number;
+  /** A changes-requested vote is stale: the fixes are in or every thread is resolved. */
+  readonly feedbackAddressed: boolean;
 }
 
 export type WorkTaskStatusTask = Pick<
@@ -151,6 +153,7 @@ export function workTaskPullRequestFromSnapshot(
       (review === null ? "none" : review === "review-required" ? "pending" : review),
     mergeConflicts: snapshot.mergeability === "conflicting" || (facts?.mergeConflicts ?? false),
     unresolvedComments: facts?.unresolvedComments ?? 0,
+    feedbackAddressed: facts?.feedbackAddressed ?? false,
   };
 }
 
@@ -247,6 +250,7 @@ function legacyPullRequestView(
     review: legacy.review,
     mergeConflicts: false,
     unresolvedComments: 0,
+    feedbackAddressed: false,
   };
 }
 
@@ -273,21 +277,29 @@ export function deriveWorkTaskStatus(input: {
   if (task.waitingForUserReason !== null || threads.some((thread) => thread.state === "waiting")) {
     return "waiting-for-user";
   }
-  if (threads.some((thread) => thread.state === "running" && thread.origin === "review-feedback")) {
+  // A closed pull request no longer gates anything; the task is back to no PR.
+  const open =
+    pullRequest !== null && (pullRequest.state === "open" || pullRequest.state === "draft")
+      ? pullRequest
+      : null;
+  const changesRequested = open?.review === "changes-requested" && !open.feedbackAddressed;
+  // Any live run on a PR with open feedback is the fix in progress, whoever started the thread.
+  const feedbackOpen = changesRequested || (open?.unresolvedComments ?? 0) > 0;
+  if (
+    threads.some(
+      (thread) =>
+        thread.state === "running" && (thread.origin === "review-feedback" || feedbackOpen),
+    )
+  ) {
     return "addressing-comments";
   }
   if (task.mergedAt !== null || pullRequest?.state === "merged") {
     return running ? "working" : "merged";
   }
 
-  // A closed pull request no longer gates anything; the task is back to no PR.
-  const open =
-    pullRequest !== null && (pullRequest.state === "open" || pullRequest.state === "draft")
-      ? pullRequest
-      : null;
   if (open !== null) {
     if (open.mergeConflicts) return "merge-conflicts";
-    if (open.review === "changes-requested") return "changes-requested";
+    if (changesRequested) return "changes-requested";
     if (open.unresolvedComments > 0) return "unresolved-comments";
     if (open.review === "approved" && open.checks === "failing") return "approved-checks-failing";
   }

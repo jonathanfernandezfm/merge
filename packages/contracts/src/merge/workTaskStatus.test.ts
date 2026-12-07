@@ -30,6 +30,7 @@ function pullRequest(overrides: Partial<WorkTaskPullRequestView> = {}): WorkTask
     review: "none",
     mergeConflicts: false,
     unresolvedComments: 0,
+    feedbackAddressed: false,
     ...overrides,
   };
 }
@@ -110,14 +111,33 @@ describe("deriveWorkTaskStatus", () => {
     );
   });
 
-  it("8. ranks requested changes above unresolved comments and a running thread", () => {
+  it("8. ranks requested changes above unresolved comments", () => {
     const pr = pullRequest({ review: "changes-requested", unresolvedComments: 2 });
-    expect(status(task(), [running], pr)).toBe("changes-requested");
+    expect(status(task(), [idle], pr)).toBe("changes-requested");
+  });
+
+  it("8a. any running thread on open feedback is addressing it, whoever started it", () => {
+    expect(status(task(), [running], pullRequest({ review: "changes-requested" }))).toBe(
+      "addressing-comments",
+    );
+    expect(status(task(), [running], pullRequest({ unresolvedComments: 1 }))).toBe(
+      "addressing-comments",
+    );
+    expect(status(task(), [running], pullRequest({ mergeConflicts: true }))).toBe(
+      "merge-conflicts",
+    );
+  });
+
+  it("8b. an addressed changes-requested vote waits on the reviewer", () => {
+    const pr = pullRequest({ review: "changes-requested", feedbackAddressed: true });
+    expect(status(task(), [idle], pr)).toBe("waiting-for-review");
+    expect(status(task(), [running], pr)).toBe("working");
+    expect(status(task(), [idle], { ...pr, unresolvedComments: 1 })).toBe("unresolved-comments");
   });
 
   it("9. ranks unresolved comments above failing approved checks", () => {
     const pr = pullRequest({ review: "approved", checks: "failing", unresolvedComments: 1 });
-    expect(status(task(), [running], pr)).toBe("unresolved-comments");
+    expect(status(task(), [idle], pr)).toBe("unresolved-comments");
   });
 
   it("10. surfaces failing checks only on an approved pull request", () => {
@@ -309,6 +329,7 @@ describe("workTaskPullRequestFromSnapshot", () => {
       review: "none",
       mergeConflicts: false,
       unresolvedComments: 0,
+      feedbackAddressed: false,
     });
     expect(from(snapshot({ isDraft: true })).state).toBe("draft");
     expect(from(snapshot({ state: "closed" })).state).toBe("closed");
@@ -338,6 +359,7 @@ describe("workTaskPullRequestFromSnapshot", () => {
       review: "changes-requested",
       mergeConflicts: true,
       unresolvedComments: 3,
+      feedbackAddressed: false,
     });
     // A conflicting snapshot stays conflicting even when facts say otherwise.
     expect(from(snapshot({ mergeability: "conflicting" }), facts()).mergeConflicts).toBe(true);
@@ -432,6 +454,7 @@ describe("workTaskStatusInputs", () => {
       review: "none",
       mergeConflicts: false,
       unresolvedComments: 0,
+      feedbackAddressed: false,
     });
   });
 
@@ -446,6 +469,7 @@ describe("workTaskStatusInputs", () => {
       review: "none",
       mergeConflicts: false,
       unresolvedComments: 0,
+      feedbackAddressed: false,
     });
   });
 
@@ -473,6 +497,7 @@ describe("workTaskStatusInputs", () => {
       review: "none",
       mergeConflicts: false,
       unresolvedComments: 0,
+      feedbackAddressed: false,
     });
   });
 });
