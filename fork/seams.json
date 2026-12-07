@@ -452,5 +452,35 @@
     "file": "apps/mobile/generated-uniwind-themes.css",
     "check": "measured",
     "purpose": "Generated from the shared palettes, which include the Merge theme; regenerate with `vp run --filter @t3tools/mobile generate`"
+  },
+  {
+    "id": "data-home",
+    "file": "apps/desktop/src/app/DesktopLegacyLocalStorage.ts",
+    "purpose": "Import legacy local storage only from Merge's own profile, never T3 Code's"
+  },
+  {
+    "id": "release-repo",
+    "file": "apps/web/src/components/desktopUpdate.logic.ts",
+    "purpose": "Release links point at the fork's GitHub releases"
+  },
+  {
+    "id": "release-repo",
+    "file": "packages/shared/src/cliRelease.ts",
+    "purpose": "CLI runtime downloads come from the fork's releases"
+  },
+  {
+    "id": "release-repo",
+    "file": "apps/desktop/src/app/DesktopStartupRecovery.ts",
+    "purpose": "Reinstall link points at the fork's releases"
+  },
+  {
+    "id": "telemetry-off",
+    "file": "apps/server/src/telemetry/AnalyticsService.ts",
+    "purpose": "Analytics off unless T3CODE_TELEMETRY_ENABLED opts in, so Merge usage never reaches T3's analytics"
+  },
+  {
+    "id": "release-repo",
+    "file": "apps/mobile/src/features/settings/environment-maintenance.test.ts",
+    "purpose": "Release feed fixture uses the fork's releases"
   }
 ]
