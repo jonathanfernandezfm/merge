@@ -10,6 +10,7 @@ import { SidebarNeedsYou } from "../needsYou/SidebarNeedsYou";
 import { SidebarWorkTasks } from "./SidebarWorkTasks";
 import { ENV, link, shell, workTask } from "./testFixtures";
 import { WorkTaskChrome } from "./WorkTaskChrome";
+import { WorkTaskTitlebar } from "./WorkTaskTitlebar";
 
 // Two tasks on one branch in the same project (linked), one running, one with a failed setup.
 vi.mock("./state", async () => {
@@ -72,7 +73,9 @@ vi.mock("~/state/entities", async (importOriginal) => {
   const fixtures = await import("./testFixtures");
   return {
     ...(await importOriginal<typeof import("~/state/entities")>()),
-    useProjects: () => [{ environmentId: fixtures.ENV, id: fixtures.PROJECT, title: "Acme" }],
+    useProjects: () => [
+      { environmentId: fixtures.ENV, id: fixtures.PROJECT, title: "Acme", workspaceRoot: "/acme" },
+    ],
   };
 });
 
@@ -96,7 +99,7 @@ describe("Work Tasks UI", () => {
       .toBeVisible();
   });
 
-  it("renders the task bar with its header, thread tabs and failed setup", async () => {
+  it("renders the task bar with its header and failed setup", async () => {
     const tasks = [
       workTask({ id: "api", title: "Permissions API", branch: "feature/perm", setup: "failed" }),
     ];
@@ -112,11 +115,21 @@ describe("Work Tasks UI", () => {
     });
     const view = views.get(workTaskKey(ENV, tasks[0]!.id))!;
     await using _screen = await render(
-      <WorkTaskChrome view={view} activeThreadId={view.tabs[0]!.shell.id} />,
+      <>
+        <WorkTaskChrome view={view} activeThreadId={view.tabs[0]!.shell.id} />
+        <WorkTaskTitlebar
+          view={view}
+          activeThreadId={view.tabs[0]!.shell.id}
+          rightPanelOpen={false}
+        />
+      </>,
     );
     await expect.element(page.getByRole("heading", { name: "Permissions API" })).toBeVisible();
     await expect.element(page.getByText("Workspace setup failed")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Retry setup" })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "New thread in this Work Task" }))
+      .toBeVisible();
     const tabs = page.getByRole("navigation", { name: "Threads in Permissions API" });
     await expect.element(tabs.getByRole("link", { name: "Thread t1, Running" })).toBeVisible();
     await expect
