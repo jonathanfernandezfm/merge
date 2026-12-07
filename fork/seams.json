@@ -171,6 +171,11 @@
     "purpose": "Test that a resumed re-watch delivers remarks from the unwatched gap once, and a plain re-watch does not"
   },
   {
+    "id": "factory-status-card",
+    "file": "apps/web/src/components/ChatView.tsx",
+    "purpose": "Floating factory status card under the thread details card; null outside a Work Task with a work item"
+  },
+  {
     "id": "chat-header",
     "file": "apps/web/src/components/ChatView.tsx",
     "purpose": "Work Task bar (header, setup steps, thread tabs) under the chat header; null outside a Work Task"

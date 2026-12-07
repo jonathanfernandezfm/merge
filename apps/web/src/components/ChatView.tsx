@@ -464,6 +464,7 @@ const EMPTY_PROVIDER_MODELS: ServerProvider["models"] = [];
 const EMPTY_USAGE_LIMIT_SOURCES: UsageLimitSourceSnapshots = [];
 import type { CodexArtifactTemplate } from "@t3tools/shared/codexArtifactTemplates";
 import { MergeChatHeader } from "../merge/MergeChatHeader"; // merge-seam: chat-header
+import { MergeFactoryStatusCard } from "../merge/factory/FactoryStatusCard"; // merge-seam: factory-status-card
 import {
   useItemDrawerTerminals,
   useStableByKey,
@@ -4543,6 +4544,10 @@ export default function ChatView(props: ChatViewProps) {
                     contextWindow: activeContextWindow,
                   }}
                   taskList={detailsTaskList}
+                />
+
+                <MergeFactoryStatusCard
+                  threadRef={activeThreadRef} /* merge-seam: factory-status-card */
                 />
 
                 <PullRequestThreadDialogHost
