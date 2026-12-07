@@ -440,5 +440,17 @@
     "id": "release-smoke-fork",
     "file": "scripts/release-smoke.ts",
     "purpose": "Drop the relay-state-output test run (relay release job removed)"
+  },
+  {
+    "id": "mobile-merge-theme",
+    "file": "apps/mobile/generated-uniwind-theme-names.json",
+    "check": "measured",
+    "purpose": "Generated from the shared palettes, which include the Merge theme; regenerate with `vp run --filter @t3tools/mobile generate`"
+  },
+  {
+    "id": "mobile-merge-theme",
+    "file": "apps/mobile/generated-uniwind-themes.css",
+    "check": "measured",
+    "purpose": "Generated from the shared palettes, which include the Merge theme; regenerate with `vp run --filter @t3tools/mobile generate`"
   }
 ]
