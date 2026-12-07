@@ -173,21 +173,17 @@ function WorkTaskHeader({
         </span>
       ) : null}
       <Tooltip>
-        <TooltipTrigger
-          render={
-            <span className="inline-flex">
-              <Button
-                size="icon-xs"
-                variant={factoryOpen ? "secondary" : "ghost"}
-                aria-label="Factory status"
-                aria-pressed={factoryOpen}
-                disabled={factoryDisabled}
-                onClick={() => factoryThreadKey !== null && toggleFactory(factoryThreadKey)}
-              />
-            </span>
-          }
-        >
-          <FactoryIcon />
+        <TooltipTrigger render={<span className="inline-flex" />}>
+          <Button
+            size="icon-xs"
+            variant={factoryOpen ? "secondary" : "ghost"}
+            aria-label="Factory status"
+            aria-pressed={factoryOpen}
+            disabled={factoryDisabled}
+            onClick={() => factoryThreadKey !== null && toggleFactory(factoryThreadKey)}
+          >
+            <FactoryIcon />
+          </Button>
         </TooltipTrigger>
         <TooltipPopup side="bottom">
           {factoryAvailable
