@@ -1,7 +1,15 @@
 import type { WorkTaskInsight } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { buildRail, deriveAttentionFlags, factoryCardWorkItem, formatDuration } from "./logic";
+import {
+  buildRail,
+  deriveAttentionFlags,
+  factoryCardWorkItem,
+  formatDuration,
+  formatExpiry,
+  stageActions,
+  timelineWindow,
+} from "./logic";
 
 const workItem = {
   id: 1,
@@ -63,7 +71,7 @@ describe("deriveAttentionFlags", () => {
       updatedAt: "2026-01-01T00:00:00.000Z",
     } as const;
     const flags = deriveAttentionFlags(insight({ factory }));
-    expect(flags.map((f) => f.text)).toEqual(["Factory stopped: blocked", "Which API?"]);
+    expect(flags.map((f) => f.text)).toEqual(["blocked", "Which API?"]);
   });
 });
 
@@ -106,5 +114,81 @@ describe("formatDuration", () => {
     expect(formatDuration(from, at(5 * 60_000))).toBe("5m");
     expect(formatDuration(from, at(125 * 60_000))).toBe("2h 5m");
     expect(formatDuration(from, at(26 * 3_600_000))).toBe("1d 2h");
+  });
+});
+
+describe("timelineWindow", () => {
+  const rail = buildRail({
+    stage: "review",
+    state: "running",
+    stageStartedAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  });
+  it("centers the current stage and counts the hidden ones", () => {
+    const view = timelineWindow(rail, false);
+    expect(view.items.map((item) => item.stage)).toEqual([
+      "verify",
+      "draft-pr",
+      "review",
+      "publish",
+      "por",
+    ]);
+    expect([view.hiddenBefore, view.hiddenAfter]).toEqual([5, 0]);
+  });
+  it("keeps a full window at the start and shows everything when expanded", () => {
+    const early = buildRail({
+      stage: "intake",
+      state: "running",
+      stageStartedAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    });
+    expect(timelineWindow(early, false)).toMatchObject({ hiddenBefore: 0, hiddenAfter: 5 });
+    expect(timelineWindow(rail, true)).toMatchObject({ hiddenBefore: 0, hiddenAfter: 0 });
+  });
+});
+
+describe("stageActions", () => {
+  const at = (stage: "review" | "por", patch: Partial<WorkTaskInsight> = {}) =>
+    stageActions(
+      insight({
+        factory: {
+          stage,
+          state: "running",
+          stageStartedAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+        ...patch,
+      }),
+    ).primary.map((action) => action.id);
+  it("offers review actions in review, publish only on a draft PR", () => {
+    expect(at("review")).toEqual(["rerun-review"]);
+    expect(at("review", { pullRequest: { ...pr, isDraft: true, unresolvedComments: 1 } })).toEqual([
+      "address-comments",
+      "rerun-review",
+      "publish",
+    ]);
+  });
+  it("builds a POR late in the run, or extends the one that exists", () => {
+    expect(at("por")).toEqual(["build-por"]);
+    expect(
+      at("por", {
+        environments: { reviewStack: null, por: { tenant: "t", url: "u", expiresAt: null } },
+      }),
+    ).toEqual(["extend-por"]);
+  });
+  it("keeps every other action in the menu", () => {
+    const { primary, more } = stageActions(insight());
+    expect(primary).toEqual([]);
+    expect(more).toHaveLength(5);
+  });
+});
+
+describe("formatExpiry", () => {
+  const now = Date.parse("2026-12-07T12:00:00.000Z");
+  it("counts the days left", () => {
+    expect(formatExpiry(null, now)).toBe("No expiry");
+    expect(formatExpiry("2026-12-10", now)).toBe("3 days left");
+    expect(formatExpiry("2026-12-08T06:00:00.000Z", now)).toBe("1 day left");
+    expect(formatExpiry("2026-12-01", now)).toBe("Expired");
   });
 });

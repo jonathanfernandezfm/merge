@@ -8,6 +8,7 @@ import {
 } from "@t3tools/contracts";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
+  ArrowUpRightIcon,
   BotIcon,
   EllipsisIcon,
   FactoryIcon,
@@ -109,7 +110,8 @@ function WorkTaskHeader({
   const taskRef = { environmentId: task.environmentId, taskId: task.id };
   const canOperate = useEnvironmentScope(task.environmentId, AuthOrchestrationOperateScope);
   const archived = task.archivedAt !== null || !canOperate;
-  const { available: factoryAvailable } = useFactoryCardAvailability(view);
+  const { available: factoryAvailable, insight } = useFactoryCardAvailability(view);
+  const workItemUrl = insight?.workItem?.url ?? null;
   const factoryThreadKey = activeThreadRef === undefined ? null : scopedThreadKey(activeThreadRef);
   const factoryOpen = useFactoryCardStore((s) =>
     factoryThreadKey === null ? false : (s.openByThreadKey[factoryThreadKey] ?? false),
@@ -191,6 +193,23 @@ function WorkTaskHeader({
             : "Factory status needs a linked Azure DevOps work item"}
         </TooltipPopup>
       </Tooltip>
+      {workItemUrl !== null ? (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                size="xs"
+                variant="ghost-muted"
+                onClick={() => void readLocalApi()?.shell.openExternal(workItemUrl)}
+              />
+            }
+          >
+            ADO
+            <ArrowUpRightIcon />
+          </TooltipTrigger>
+          <TooltipPopup side="bottom">Open #{insight?.workItem?.id} in Azure DevOps</TooltipPopup>
+        </Tooltip>
+      ) : null}
       <Menu>
         <MenuTrigger
           render={<Button size="icon-xs" variant="ghost" aria-label="Work Task actions" />}

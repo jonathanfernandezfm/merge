@@ -1,11 +1,23 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type { ScopedThreadRef, WorkTaskInsight, WorkTaskWorkItem } from "@t3tools/contracts";
-import { ExternalLinkIcon } from "lucide-react";
+import type { FactoryReviewRound, ScopedThreadRef, WorkTaskInsight } from "@t3tools/contracts";
+import {
+  ArrowUpRightIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ClockIcon,
+  FactoryIcon,
+  LoaderCircleIcon,
+  PauseIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 
 import { useChatCanvas } from "~/components/chat/ChatCanvasContext";
 import { Button } from "~/components/ui/button";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "~/components/ui/menu";
 import { ScrollArea } from "~/components/ui/scroll-area";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
 import { useComposerDraftStore } from "~/composerDraftStore";
 import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
@@ -17,9 +29,13 @@ import { useThreadWorkTask, useWorkTaskInsights } from "../workTasks/state";
 import {
   buildRail,
   deriveAttentionFlags,
-  FACTORY_ACTIONS,
+  type FactoryAction,
   factoryCardWorkItem,
   formatDuration,
+  formatExpiry,
+  type RailItem,
+  stageActions,
+  timelineWindow,
 } from "./logic";
 import { useFactoryCardStore } from "./store";
 
@@ -89,7 +105,6 @@ function FactoryStatusCardBody({
   if (placement === null) return null;
   const top = detailsBottom === null ? placement.y : detailsBottom + GAP;
   const maxHeight = Math.max(120, (canvas?.container.height ?? 0) - top - BOTTOM_MARGIN);
-  const workItem = insight.workItem as WorkTaskWorkItem;
 
   return (
     <aside
@@ -100,14 +115,11 @@ function FactoryStatusCardBody({
       style={{ right: placement.right, top, width: placement.width, maxHeight }}
     >
       <div className="dropdown-glass isolate grid max-h-full grid-rows-[minmax(0,1fr)] overflow-hidden rounded-2xl">
-        <ScrollArea className="min-h-0">
-          <div className="flex flex-col gap-3 p-3 text-xs">
-            <CardHeader view={view} insight={insight} workItem={workItem} />
-            <Rail insight={insight} />
-            <Attention insight={insight} />
-            <Rounds insight={insight} />
-            <Environments insight={insight} />
-            <Actions view={view} workItem={workItem} />
+        <ScrollArea scrollFade className="min-h-0">
+          <div className="flex flex-col text-xs">
+            <CardHeader insight={insight} />
+            <Timeline insight={insight} />
+            <Footer view={view} insight={insight} />
           </div>
         </ScrollArea>
       </div>
@@ -119,81 +131,171 @@ function openExternal(url: string) {
   void readLocalApi()?.shell.openExternal(url);
 }
 
-function CardHeader({
-  view,
-  insight,
-  workItem,
-}: {
-  view: WorkTaskView;
-  insight: WorkTaskInsight;
-  workItem: WorkTaskWorkItem;
-}) {
-  const pr = view.pullRequest;
+const RUN_STATE_PRESENTATION = {
+  running: { label: "Running", className: "bg-info/12 text-info-foreground" },
+  stopped: { label: "Needs you", className: "bg-destructive/12 text-destructive-foreground" },
+  done: { label: "Done", className: "bg-success/12 text-success-foreground" },
+} as const;
+
+function CardHeader({ insight }: { insight: WorkTaskInsight }) {
+  const factory = insight.factory;
+  const run = factory ? RUN_STATE_PRESENTATION[factory.state] : null;
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-baseline gap-2">
-        <span className="font-medium text-muted-foreground">#{workItem.id}</span>
-        <span className="min-w-0 flex-1 font-medium text-sm">{workItem.title}</span>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-2 text-muted-foreground">
-        <span>{workItem.state}</span>
-        {workItem.sprint !== null ? <span>{workItem.sprint}</span> : null}
-        {pr !== null ? (
-          <button
-            type="button"
-            className="text-foreground hover:underline"
-            onClick={() => openExternal(pr.url)}
-          >
-            PR #{pr.number} · {insight.pullRequest?.isDraft ? "draft" : "active"}
-          </button>
-        ) : null}
-      </div>
+    <div className="flex items-center gap-2 px-3 pt-3 pb-2">
+      <FactoryIcon aria-hidden className="size-3.5 text-muted-foreground" />
+      <h2 className="font-medium text-sm">Factory</h2>
+      {run !== null ? (
+        <span className={cn("ms-auto rounded-full px-2 py-0.5 font-medium", run.className)}>
+          {run.label}
+        </span>
+      ) : null}
     </div>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-1">
-      <h3 className="font-medium text-muted-foreground uppercase tracking-wide">{title}</h3>
-      {children}
-    </section>
-  );
-}
+const FADE = "1.75rem";
 
-function Rail({ insight }: { insight: WorkTaskInsight }) {
-  const { factory } = insight;
+function Timeline({ insight }: { insight: WorkTaskInsight }) {
+  const factory = insight.factory;
+  const [expanded, setExpanded] = useState(false);
   const [now] = useState(() => Date.now());
   const rail = buildRail(factory);
   if (!factory || rail.length === 0) {
-    return <p className="text-muted-foreground">The factory has not reported yet.</p>;
+    return (
+      <p className="px-3 pb-3 text-muted-foreground">
+        No report yet. The factory shows its progress here once it starts.
+      </p>
+    );
   }
-  const stopped = factory.state === "stopped";
+  const view = timelineWindow(rail, expanded);
+  const hidden = view.hiddenBefore + view.hiddenAfter;
+  const mask = `linear-gradient(to bottom, ${view.hiddenBefore > 0 ? `transparent, black ${FADE}` : "black"}, ${view.hiddenAfter > 0 ? `black calc(100% - ${FADE}), transparent` : "black"})`;
   return (
-    <Section title={factory.state === "done" ? "Done" : stopped ? "Stopped" : "Running"}>
-      <ol className="flex flex-wrap gap-1">
-        {rail.map((item) => (
-          <li
+    <div className="px-3 pb-2">
+      <ol
+        aria-label="Factory steps"
+        className="flex flex-col"
+        style={hidden > 0 ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
+      >
+        {view.items.map((item, index) => (
+          <TimelineStep
             key={item.stage}
-            aria-current={item.state === "current" ? "step" : undefined}
+            item={item}
+            factory={factory}
+            insight={insight}
+            now={now}
+            last={index === view.items.length - 1}
+          />
+        ))}
+      </ol>
+      {hidden > 0 || expanded ? (
+        <Button
+          size="micro"
+          variant="ghost-muted"
+          className="ms-5"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? "Show fewer steps" : `Show all ${rail.length} steps`}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function StepMarker({ item, stopped }: { item: RailItem; stopped: boolean }) {
+  if (item.state === "done") {
+    return (
+      <span className="flex size-4 items-center justify-center rounded-full bg-success/15 text-success-foreground">
+        <CheckIcon className="size-2.5" strokeWidth={3} />
+      </span>
+    );
+  }
+  if (item.state === "current") {
+    return stopped ? (
+      <span className="flex size-4 items-center justify-center rounded-full bg-destructive/15 text-destructive-foreground ring-4 ring-destructive/8">
+        <PauseIcon className="size-2.5" strokeWidth={3} />
+      </span>
+    ) : (
+      <span className="flex size-4 items-center justify-center rounded-full bg-info/15 text-info-foreground ring-4 ring-info/8">
+        <LoaderCircleIcon className="size-3 animate-spin motion-reduce:animate-none" />
+      </span>
+    );
+  }
+  return (
+    <span className="flex size-4 items-center justify-center rounded-full bg-muted text-muted-foreground/70">
+      <ClockIcon className="size-2.5" />
+    </span>
+  );
+}
+
+function TimelineStep({
+  item,
+  factory,
+  insight,
+  now,
+  last,
+}: {
+  item: RailItem;
+  factory: NonNullable<WorkTaskInsight["factory"]>;
+  insight: WorkTaskInsight;
+  now: number;
+  last: boolean;
+}) {
+  const current = item.state === "current";
+  const stopped = factory.state === "stopped";
+  const rounds = item.stage === "review" ? (factory.rounds ?? []) : [];
+  const [roundsOpen, setRoundsOpen] = useState(current);
+  return (
+    <li
+      aria-current={current ? "step" : undefined}
+      className="relative grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2.5"
+    >
+      {last ? null : (
+        <span
+          aria-hidden
+          className={cn(
+            "absolute top-5 bottom-0 left-[calc(0.5rem-0.5px)] w-px",
+            item.state === "done" ? "bg-success/30" : "bg-border",
+          )}
+        />
+      )}
+      <span className="relative flex h-6 items-center">
+        <StepMarker item={item} stopped={stopped && current} />
+      </span>
+      <div className={cn("flex min-w-0 flex-col", last ? "pb-0" : "pb-1")}>
+        <div className="flex h-6 items-center gap-2">
+          <span
             className={cn(
-              "rounded-full border px-2 py-0.5",
-              item.state === "done" && "border-transparent bg-muted text-muted-foreground",
-              item.state === "upcoming" && "border-border text-muted-foreground/60",
-              item.state === "current" &&
-                (stopped
-                  ? "border-destructive/40 bg-destructive/10 text-destructive-foreground"
-                  : "border-primary/40 bg-primary/10 text-foreground"),
+              "truncate",
+              current && "font-medium text-foreground",
+              item.state === "done" && "text-muted-foreground",
+              item.state === "upcoming" && "text-muted-foreground/70",
             )}
           >
             {item.label}
-            {item.state === "current" && factory.state !== "done"
-              ? ` · ${formatDuration(factory.stageStartedAt, now)}`
-              : ""}
-          </li>
-        ))}
-      </ol>
-    </Section>
+          </span>
+          {rounds.length > 0 && !current ? (
+            <Button
+              size="micro"
+              variant="ghost-muted"
+              aria-expanded={roundsOpen}
+              onClick={() => setRoundsOpen((value) => !value)}
+            >
+              {rounds.length === 1 ? "1 round" : `${rounds.length} rounds`}
+              <ChevronDownIcon className={cn("transition-transform", roundsOpen && "rotate-180")} />
+            </Button>
+          ) : null}
+          {current && factory.state !== "done" ? (
+            <span className="ms-auto shrink-0 text-muted-foreground tabular-nums">
+              {formatDuration(factory.stageStartedAt, now)}
+            </span>
+          ) : null}
+        </div>
+        {current ? <Attention insight={insight} /> : null}
+        {rounds.length > 0 && (current || roundsOpen) ? <Rounds rounds={rounds} /> : null}
+      </div>
+    </li>
   );
 }
 
@@ -201,88 +303,148 @@ function Attention({ insight }: { insight: WorkTaskInsight }) {
   const flags = deriveAttentionFlags(insight);
   if (flags.length === 0) return null;
   return (
-    <Section title="Needs attention">
-      <ul className="flex flex-col gap-0.5">
-        {flags.map((flag) => (
-          <li
-            key={flag.id}
-            className={
+    <ul aria-label="Needs attention" className="mb-1.5 flex flex-col gap-1 leading-snug">
+      {flags.map((flag) => (
+        <li key={flag.id} className="flex gap-1.5 text-foreground/90">
+          <TriangleAlertIcon
+            aria-hidden
+            className={cn(
+              "mt-0.5 size-3 shrink-0",
               flag.tone === "destructive"
                 ? "text-destructive-foreground"
-                : "text-warning-foreground"
-            }
-          >
-            {flag.text}
-          </li>
-        ))}
-      </ul>
-    </Section>
+                : "text-warning-foreground",
+            )}
+          />
+          <span>{flag.text}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-function Rounds({ insight }: { insight: WorkTaskInsight }) {
-  const rounds = insight.factory?.rounds;
-  if (!rounds || rounds.length === 0) return null;
+const SEVERITIES = [
+  { key: "blocking", label: "blocking", className: "bg-destructive-foreground" },
+  { key: "recommended", label: "recommended", className: "bg-warning-foreground" },
+  { key: "nit", label: "nits", className: "bg-success-foreground" },
+] as const;
+
+function Rounds({ rounds }: { rounds: readonly FactoryReviewRound[] }) {
   return (
-    <Section title="Review rounds">
-      <ul className="flex flex-col gap-0.5">
-        {rounds.map((round) => (
-          <li key={round.round} className="flex gap-2">
-            <span className="text-muted-foreground">Round {round.round}</span>
-            <span>
-              🔴 {round.blocking} 🟡 {round.recommended} 🟢 {round.nit}
+    <ul aria-label="Review rounds" className="mb-1.5 flex flex-col gap-0.5">
+      {rounds.map((round) => (
+        <li key={round.round} className="flex items-center gap-2.5 text-muted-foreground">
+          <span className="shrink-0">Round {round.round}</span>
+          <span className="flex items-center gap-2 tabular-nums">
+            {SEVERITIES.map((severity) => (
+              <span key={severity.key} className="flex items-center gap-1">
+                <span aria-hidden className={cn("size-1.5 rounded-full", severity.className)} />
+                <span className="text-foreground">{round[severity.key]}</span>
+                <span className="sr-only">{severity.label}</span>
+              </span>
+            ))}
+          </span>
+          <span className="ms-auto flex shrink-0 items-center gap-2 tabular-nums">
+            <span className="flex items-center gap-0.5">
+              <CheckIcon aria-hidden className="size-3 text-success-foreground" />
+              {round.fixed}
+              <span className="sr-only">fixed</span>
             </span>
-            <span className="text-muted-foreground">
-              fixed {round.fixed} · rejected {round.rejected}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Section>
+            {round.rejected > 0 ? (
+              <span className="flex items-center gap-0.5">
+                <XIcon aria-hidden className="size-3" />
+                {round.rejected}
+                <span className="sr-only">rejected</span>
+              </span>
+            ) : null}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-function Environments({ insight }: { insight: WorkTaskInsight }) {
-  const { reviewStack, por } = insight.environments ?? { reviewStack: null, por: null };
+function Footer({ view, insight }: { view: WorkTaskView; insight: WorkTaskInsight }) {
+  const environments = insight.environments ?? { reviewStack: null, por: null };
+  const actions = stageActions(insight);
+  return (
+    <div className="flex flex-col gap-2 border-t border-border/60 px-3 py-2.5">
+      <Environments environments={environments} />
+      <Actions view={view} primary={actions.primary} more={actions.more} />
+    </div>
+  );
+}
+
+function EnvironmentChip({
+  label,
+  detail,
+  ready,
+  url,
+}: {
+  label: string;
+  detail: string;
+  ready: boolean;
+  url: string;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={<Button size="xs" variant="outline" onClick={() => openExternal(url)} />}
+      >
+        <span
+          aria-hidden
+          className={cn(
+            "size-1.5 rounded-full",
+            ready ? "bg-success-foreground" : "bg-warning-foreground",
+          )}
+        />
+        {label}
+        <ArrowUpRightIcon className="text-muted-foreground" />
+      </TooltipTrigger>
+      <TooltipPopup side="bottom">{detail}</TooltipPopup>
+    </Tooltip>
+  );
+}
+
+function Environments({
+  environments,
+}: {
+  environments: NonNullable<WorkTaskInsight["environments"]>;
+}) {
+  const [now] = useState(() => Date.now());
+  const { reviewStack, por } = environments;
   if (!reviewStack && !por) return null;
+  const porExpiry = por ? formatExpiry(por.expiresAt, now) : null;
   return (
-    <Section title="Environments">
-      <ul className="flex flex-col gap-0.5">
-        {reviewStack ? (
-          <li>
-            <button
-              type="button"
-              className="hover:underline"
-              onClick={() => openExternal(reviewStack.url)}
-            >
-              Review stack {reviewStack.name}
-            </button>
-            <span className="text-muted-foreground">
-              {" "}
-              · {reviewStack.built ? "built" : "not built"}
-            </span>
-          </li>
-        ) : null}
-        {por ? (
-          <li>
-            <button type="button" className="hover:underline" onClick={() => openExternal(por.url)}>
-              POR {por.tenant}
-            </button>
-            <span className="text-muted-foreground">
-              {" "}
-              ·{" "}
-              {por.expiresAt === null
-                ? "no expiry"
-                : `expires ${new Date(por.expiresAt).toLocaleDateString()}`}
-            </span>
-          </li>
-        ) : null}
-      </ul>
-    </Section>
+    <div aria-label="Environments" className="flex flex-wrap gap-1.5">
+      {reviewStack ? (
+        <EnvironmentChip
+          label="Review stack"
+          ready={reviewStack.built}
+          url={reviewStack.url}
+          detail={`${reviewStack.name}: ${reviewStack.built ? "built and ready" : "not built yet"}`}
+        />
+      ) : null}
+      {por ? (
+        <EnvironmentChip
+          label={porExpiry === "Expired" ? "POR expired" : "POR"}
+          ready={porExpiry !== "Expired"}
+          url={por.url}
+          detail={`${por.tenant}: ${porExpiry}`}
+        />
+      ) : null}
+    </div>
   );
 }
 
-function Actions({ view, workItem }: { view: WorkTaskView; workItem: WorkTaskWorkItem }) {
+function Actions({
+  view,
+  primary,
+  more,
+}: {
+  view: WorkTaskView;
+  primary: readonly FactoryAction[];
+  more: readonly FactoryAction[];
+}) {
   const openWorkTask = useOpenWorkTask();
   const setPrompt = useComposerDraftStore((s) => s.setPrompt);
   const latest = view.latestThread;
@@ -292,25 +454,42 @@ function Actions({ view, workItem }: { view: WorkTaskView; workItem: WorkTaskWor
     openWorkTask(view);
   };
   return (
-    <Section title="Actions">
-      <div className="flex flex-wrap gap-1">
-        {FACTORY_ACTIONS.map((action) => (
-          <Button
-            key={action.id}
-            size="xs"
-            variant="outline"
-            disabled={latest === null}
-            onClick={() => prefill(action.prompt)}
+    <div className="flex flex-wrap items-center gap-1.5">
+      {primary.map((action) => (
+        <Button
+          key={action.id}
+          size="xs"
+          variant="secondary"
+          disabled={latest === null}
+          onClick={() => prefill(action.prompt)}
+        >
+          {action.label}
+        </Button>
+      ))}
+      {more.length > 0 ? (
+        <Menu>
+          <MenuTrigger
+            render={
+              <Button
+                size="xs"
+                variant="ghost-muted"
+                disabled={latest === null}
+                aria-label="More factory actions"
+              />
+            }
           >
-            {action.label}
-          </Button>
-        ))}
-        {workItem.url !== null ? (
-          <Button size="xs" variant="ghost" onClick={() => openExternal(workItem.url as string)}>
-            Open in ADO <ExternalLinkIcon />
-          </Button>
-        ) : null}
-      </div>
-    </Section>
+            {primary.length === 0 ? "Actions" : "More"}
+            <ChevronDownIcon />
+          </MenuTrigger>
+          <MenuPopup align="start">
+            {more.map((action) => (
+              <MenuItem key={action.id} onClick={() => prefill(action.prompt)}>
+                {action.label}
+              </MenuItem>
+            ))}
+          </MenuPopup>
+        </Menu>
+      ) : null}
+    </div>
   );
 }

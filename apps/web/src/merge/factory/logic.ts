@@ -47,7 +47,7 @@ export function deriveAttentionFlags(insight: WorkTaskInsight): AttentionFlag[] 
   if (factory?.state === "stopped") {
     flags.push({
       id: "stopped",
-      text: factory.note ? `Factory stopped: ${factory.note}` : "Factory stopped",
+      text: factory.note ?? "Stopped, waiting for you",
       tone: "destructive",
     });
   }
@@ -116,7 +116,7 @@ export interface FactoryAction {
   readonly prompt: string;
 }
 
-export const FACTORY_ACTIONS: readonly FactoryAction[] = [
+const FACTORY_ACTIONS: readonly FactoryAction[] = [
   {
     id: "address-comments",
     label: "Address PR comments",
@@ -139,3 +139,60 @@ export const FACTORY_ACTIONS: readonly FactoryAction[] = [
     prompt: "Extend the lifetime of the POR environment for this work item.",
   },
 ];
+
+export interface TimelineWindow {
+  readonly items: readonly RailItem[];
+  readonly hiddenBefore: number;
+  readonly hiddenAfter: number;
+}
+
+/** The current stage with `radius` stages on each side; a finished run ends the window. */
+export function timelineWindow(
+  rail: readonly RailItem[],
+  expanded: boolean,
+  radius = 2,
+): TimelineWindow {
+  if (expanded) return { items: rail, hiddenBefore: 0, hiddenAfter: 0 };
+  const current = rail.findIndex((item) => item.state === "current");
+  const center = current === -1 ? rail.length - 1 : current;
+  const start = Math.max(0, Math.min(center - radius, rail.length - 1 - 2 * radius));
+  const end = Math.min(rail.length, start + 2 * radius + 1);
+  return {
+    items: rail.slice(start, end),
+    hiddenBefore: start,
+    hiddenAfter: rail.length - end,
+  };
+}
+
+const LATE_STAGES: ReadonlySet<FactoryStage> = new Set(["publish", "por", "done"]);
+
+/** The actions that make sense now; the rest stay one menu away. */
+export function stageActions(insight: WorkTaskInsight): {
+  readonly primary: readonly FactoryAction[];
+  readonly more: readonly FactoryAction[];
+} {
+  const stage = insight.factory?.stage;
+  const pr = insight.pullRequest;
+  const por = insight.environments?.por ?? null;
+  const ids = new Set<string>();
+  const feedbackOpen =
+    (pr?.unresolvedComments ?? 0) > 0 ||
+    (pr?.review === "changes-requested" && pr.feedbackAddressed !== true);
+  if (feedbackOpen) ids.add("address-comments");
+  if (stage === "review" || stage === "publish") ids.add("rerun-review");
+  if (pr?.isDraft === true && (stage === "review" || stage === "publish")) ids.add("publish");
+  if (stage !== undefined && LATE_STAGES.has(stage))
+    ids.add(por === null ? "build-por" : "extend-por");
+  return {
+    primary: FACTORY_ACTIONS.filter((action) => ids.has(action.id)),
+    more: FACTORY_ACTIONS.filter((action) => !ids.has(action.id)),
+  };
+}
+
+export function formatExpiry(expiresAt: string | null, nowMs: number): string {
+  if (expiresAt === null) return "No expiry";
+  const days = Math.ceil((Date.parse(expiresAt) - nowMs) / 86_400_000);
+  if (Number.isNaN(days)) return "No expiry";
+  if (days <= 0) return "Expired";
+  return days === 1 ? "1 day left" : `${days} days left`;
+}
