@@ -349,5 +349,101 @@
     "id": "data-home",
     "file": "scripts/dev-runner.test.ts",
     "purpose": "Pin that an explicit ~/.merge is treated as the live home"
+  },
+  {
+    "id": "app-icon",
+    "file": "apps/web/public/apple-touch-icon.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "apps/web/public/favicon-16x16.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "apps/web/public/favicon-32x32.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "apps/web/public/favicon.ico",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "apps/web/public/icon-192x192.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "apps/web/public/icon-512x512.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "assets/prod/black-ios-1024.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "assets/prod/black-macos-1024.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "assets/prod/black-universal-1024.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "assets/prod/t3-black-web-apple-touch-180.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "assets/prod/t3-black-web-favicon-16x16.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "assets/prod/t3-black-web-favicon-32x32.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "assets/prod/t3-black-web-favicon.ico",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "assets/prod/t3-black-web-icon-192x192.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "assets/prod/t3-black-web-icon-512x512.png",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
+  },
+  {
+    "id": "app-icon",
+    "file": "assets/prod/t3-black-windows.ico",
+    "check": "measured",
+    "purpose": "Merge app icon replaces upstream's; on sync, take upstream's file only if it changed shape, then copy Merge's back"
   }
 ]
