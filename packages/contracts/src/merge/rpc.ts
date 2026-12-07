@@ -58,6 +58,7 @@ export * from "./workItems.ts";
 export * from "./pullRequests.ts";
 export * from "./workTasks.ts";
 export * from "./workTaskInsights.ts";
+export * from "./factoryStatus.ts";
 export * from "./workTaskStatus.ts";
 export * from "./workItemTerminals.ts";
 

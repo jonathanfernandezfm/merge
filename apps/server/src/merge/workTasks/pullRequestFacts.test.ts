@@ -2,6 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import type { PullRequestCheck, PullRequestDetail } from "@t3tools/contracts";
 
 import {
+  countOutOfScopeThreads,
   countUnresolvedThreads,
   feedbackAddressed,
   pullRequestFacts,
@@ -62,6 +63,24 @@ describe("countUnresolvedThreads", () => {
   });
 });
 
+describe("countOutOfScopeThreads", () => {
+  const said = (isResolved: boolean, body: string) =>
+    ({ id: "t", isResolved, comments: [{ author: actor("bot"), createdAt: "", body }] }) as never;
+  it("counts open threads that open with the out-of-scope marker", () => {
+    assert.equal(
+      countOutOfScopeThreads({
+        reviewThreads: [
+          said(false, "⚪ Out of scope: rename the helper"),
+          said(true, "⚪ Out of scope: closed by a human"),
+          said(false, "🔴 Blocking: null check"),
+        ],
+        overviewThreads: [said(false, "Out of scope: no emoji")],
+      }),
+      2,
+    );
+  });
+});
+
 describe("feedbackAddressed", () => {
   const review = thread(false, ["rev", "2026-11-10T00:00:00Z"]);
   it("all threads resolved", () => {
@@ -89,6 +108,7 @@ describe("pullRequestFacts", () => {
       number: 7,
       mergeability: "conflicting",
       checks: [],
+      isDraft: false,
       ...over,
     }) as unknown as PullRequestDetail;
   it("maps review-required to pending", () => {
@@ -105,6 +125,8 @@ describe("pullRequestFacts", () => {
       mergeConflicts: true,
       unresolvedComments: 0,
       feedbackAddressed: false,
+      outOfScopeComments: 0,
+      isDraft: false,
       syncedAt: "2026-11-17T00:00:00.000Z",
     });
   });

@@ -1,6 +1,7 @@
 import * as Schema from "effect/Schema";
 
 import { IsoDateTime, NonNegativeInt, PositiveInt } from "../baseSchemas.ts";
+import { WorkTaskEnvironments, WorkTaskFactoryStatus } from "./factoryStatus.ts";
 import { WorkTaskId } from "./workTasks.ts";
 
 /** The ADO work item a task is for, from its links or else its branch name. */
@@ -28,6 +29,9 @@ export const WorkTaskPullRequestFacts = Schema.Struct({
    * than their last comment. A standing changes-requested vote is then stale. Absent reads false.
    */
   feedbackAddressed: Schema.optional(Schema.Boolean),
+  /** Open `⚪ Out of scope` threads the factory left for a human to close. */
+  outOfScopeComments: Schema.optional(NonNegativeInt),
+  isDraft: Schema.optional(Schema.Boolean),
   syncedAt: IsoDateTime,
 });
 export type WorkTaskPullRequestFacts = typeof WorkTaskPullRequestFacts.Type;
@@ -36,6 +40,9 @@ export const WorkTaskInsight = Schema.Struct({
   taskId: WorkTaskId,
   workItem: Schema.NullOr(WorkTaskWorkItem),
   pullRequest: Schema.NullOr(WorkTaskPullRequestFacts),
+  /** The software factory's last report; absent when it never reported for this task. */
+  factory: Schema.optional(Schema.NullOr(WorkTaskFactoryStatus)),
+  environments: Schema.optional(WorkTaskEnvironments),
 });
 export type WorkTaskInsight = typeof WorkTaskInsight.Type;
 

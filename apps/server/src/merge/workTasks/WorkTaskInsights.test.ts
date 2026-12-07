@@ -9,6 +9,7 @@ import {
   type PullRequestDetail,
   type ThreadPullRequestLink,
   type WorkTask,
+  type WorkTaskFactoryStatus,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -111,6 +112,7 @@ const harness = (options: {
   readonly reviewDecision?: "approved" | "changes-requested";
   readonly provider?: string;
   readonly prFails?: "detail" | "activity";
+  readonly factory?: ReadonlyMap<WorkTaskId, WorkTaskFactoryStatus>;
 }) => {
   const calls = { detail: 0, workItems: 0, votes: 0 };
   const shells = new Map(
@@ -138,6 +140,7 @@ const harness = (options: {
           origin: "initial" as const,
         })),
       ),
+    factoryStatuses: () => Effect.succeed(options.factory ?? new Map()),
     changes: Stream.empty,
   } as never);
   const projections = Layer.succeed(ProjectionStore.ProjectionStoreV2, {
@@ -189,6 +192,11 @@ const harness = (options: {
           calls.votes++;
           return options.reviewDecision ?? "approved";
         }),
+      readEnvironments: (id) =>
+        Effect.succeed({
+          reviewStack: { name: `r${id}`, url: `http://r${id}.localhost`, built: true },
+          por: null,
+        }),
     }),
   ).pipe(Layer.provide(Layer.mergeAll(store, projections, pullRequests)));
   return { calls, service };
@@ -205,6 +213,29 @@ const tick = (passes = 1) =>
 const latest = Effect.flatMap(WorkTaskInsights.WorkTaskInsights, (insights) =>
   Stream.runHead(insights.stream),
 ).pipe(Effect.map((head) => (head._tag === "Some" ? head.value : null)));
+
+it.effect("a reported task carries the factory status and its environments", () => {
+  const status: WorkTaskFactoryStatus = {
+    stage: "review",
+    state: "running",
+    stageStartedAt: "2026-12-07T00:00:00.000Z",
+    updatedAt: "2026-12-07T00:00:00.000Z",
+  };
+  const { service } = harness({
+    tasks: [task("a"), task("b")],
+    factory: new Map([[WorkTaskId.make("a"), status]]),
+  });
+  return Effect.gen(function* () {
+    yield* tick();
+    const insights = (yield* latest)?.insights ?? [];
+    const reported = insights.find((entry) => entry.taskId === "a");
+    assert.deepEqual(reported?.factory, status);
+    assert.equal(reported?.environments?.reviewStack?.name, `r${reported?.workItem?.id}`);
+    const silent = insights.find((entry) => entry.taskId === "b");
+    assert.isUndefined(silent?.factory);
+    assert.isUndefined(silent?.environments);
+  }).pipe(Effect.provide(service));
+});
 
 it.effect("an open PR yields facts and a pass within 2 minutes reuses them", () => {
   const { calls, service } = harness({ tasks: [task("a")], prState: "open" });

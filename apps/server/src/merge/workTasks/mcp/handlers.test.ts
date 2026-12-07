@@ -20,6 +20,7 @@ import * as McpInvocationContext from "../../../mcp/McpInvocationContext.ts";
 import * as McpToolAccess from "../../../mcp/McpToolAccess.ts";
 import * as McpToolAccessTestkit from "../../../mcp/McpToolAccess.testkit.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
+import * as WorkTaskStore from "../WorkTaskStore.ts";
 import * as WorkTaskWorkspace from "../WorkTaskWorkspace.ts";
 import { MergeToolkitHandlers } from "./handlers.ts";
 import { MergeToolkit } from "./tools.ts";
@@ -43,10 +44,24 @@ const invocation = (
   issuedAt: 1,
 });
 
-const makeHarness = (createError: WorkTaskOperationError | null = null) =>
+const makeHarness = (
+  createError: WorkTaskOperationError | null = null,
+  linkedTaskId: string | null = "task-caller",
+) =>
   Effect.gen(function* () {
     const created: Array<{ readonly input: unknown; readonly launcher: unknown }> = [];
+    const reported: Array<{ readonly id: unknown; readonly status: unknown }> = [];
     const dependencies = Layer.mergeAll(
+      Layer.mock(WorkTaskStore.WorkTaskStore)({
+        links: () =>
+          Effect.succeed(
+            linkedTaskId === null
+              ? []
+              : [{ threadId: CALLER, taskId: WorkTaskId.make(linkedTaskId), origin: "user" }],
+          ),
+        factoryStatuses: () => Effect.succeed(new Map()),
+        setFactoryStatus: (id, status) => Effect.sync(() => void reported.push({ id, status })),
+      }),
       Layer.mock(ProjectService.ProjectService)({
         getByWorkspaceRoot: (root) =>
           Effect.succeed(
@@ -91,7 +106,18 @@ const makeHarness = (createError: WorkTaskOperationError | null = null) =>
         Effect.provideService(McpInvocationContext.McpInvocationContext, invocation(capabilities)),
         Effect.provide(dependencies),
       );
-    return { created, call };
+    const report = (params: Parameters<typeof toolkit.handle<"report_factory_status">>[1]) =>
+      toolkit.handle("report_factory_status", params).pipe(
+        Stream.unwrap,
+        Stream.runCollect,
+        Effect.map((chunk) => chunk.at(-1)!.result),
+        Effect.provideService(
+          McpInvocationContext.McpInvocationContext,
+          invocation(["orchestration"]),
+        ),
+        Effect.provide(dependencies),
+      );
+    return { created, call, report, reported };
   });
 
 describe("create_work_task", () => {
@@ -157,6 +183,34 @@ describe("create_work_task", () => {
       ]);
       expect(error).toMatchObject({ code: "capability_denied" });
       expect(harness.created).toEqual([]);
+    }),
+  );
+});
+
+describe("report_factory_status", () => {
+  it.effect("stores the report on the calling thread's Work Task", () =>
+    Effect.gen(function* () {
+      const harness = yield* makeHarness();
+      const result = yield* harness.report({ stage: "review", state: "running" });
+      expect(result).toEqual({ workTaskId: "task-caller" });
+      expect(harness.reported).toMatchObject([
+        { id: "task-caller", status: { stage: "review", state: "running" } },
+      ]);
+    }),
+  );
+
+  it.effect("asks for a workTaskId outside a Work Task", () =>
+    Effect.gen(function* () {
+      const harness = yield* makeHarness(null, null);
+      const error = yield* harness.report({ stage: "intake", state: "running" });
+      expect(error).toMatchObject({ code: "invalid_request" });
+      expect(harness.reported).toEqual([]);
+      const explicit = yield* harness.report({
+        stage: "intake",
+        state: "running",
+        workTaskId: WorkTaskId.make("task-1"),
+      });
+      expect(explicit).toEqual({ workTaskId: "task-1" });
     }),
   );
 });

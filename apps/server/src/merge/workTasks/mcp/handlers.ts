@@ -1,13 +1,16 @@
 import { OrchestratorMcpFailure, type WorkTaskOperationError } from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 
 import * as McpToolAccess from "../../../mcp/McpToolAccess.ts";
-import { readCaller, unavailable } from "../../../mcp/threadAccess.ts";
+import { loadCaller, readCaller, unavailable } from "../../../mcp/threadAccess.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
 import { lookup } from "../../workspaceGuard.ts";
+import { WorkTaskStore } from "../WorkTaskStore.ts";
 import { WorkTaskWorkspace } from "../WorkTaskWorkspace.ts";
+import { nextFactoryStatus } from "./factoryStatus.ts";
 import { MergeToolkit } from "./tools.ts";
 
 const operationFailure = (error: WorkTaskOperationError) =>
@@ -62,5 +65,29 @@ export const MergeToolkitHandlers = McpToolAccess.toLayer(MergeToolkit, {
       }),
     // A Work Task's thread is created by WorkTaskWorkspace, which has no caller link to stamp.
     { refused: "create Work Tasks in this environment" },
+  ),
+  report_factory_status: McpToolAccess.actsAsCaller(({ workTaskId, ...report }) =>
+    Effect.gen(function* () {
+      const store = yield* lookup(WorkTaskStore);
+      const { caller } = yield* loadCaller();
+      const links = yield* store.links().pipe(Effect.mapError(operationFailure));
+      const callerThreads = new Set([caller?.id, caller?.lineage.rootThreadId]);
+      const taskId = workTaskId ?? links.find((link) => callerThreads.has(link.threadId))?.taskId;
+      if (taskId === undefined) {
+        return yield* new OrchestratorMcpFailure({
+          code: "invalid_request",
+          message:
+            "This thread is not in a Work Task. Pass the workTaskId that create_work_task returned.",
+        });
+      }
+      const previous = (yield* store.factoryStatuses().pipe(Effect.mapError(operationFailure))).get(
+        taskId,
+      );
+      const now = DateTime.formatIso(yield* DateTime.now);
+      yield* store
+        .setFactoryStatus(taskId, nextFactoryStatus(previous, report, now))
+        .pipe(Effect.mapError(operationFailure));
+      return { workTaskId: taskId };
+    }),
   ),
 });

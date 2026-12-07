@@ -6,6 +6,7 @@ import {
   type WorkItem,
   type WorkItemDetails,
   type WorkTask,
+  type WorkTaskFactoryStatus,
   type WorkTaskId,
   type WorkTaskInsightsSnapshot,
   type WorkTaskLink,
@@ -28,6 +29,7 @@ import { PullRequestService } from "../../pullRequest/PullRequestService.ts";
 import { forkParked } from "../../serverActivation.ts";
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import { azJson, branchWorkItems } from "../workItems/workItems.ts";
+import { readFactoryEnvironments } from "./factoryEnvironments.ts";
 import { pullRequestFacts } from "./pullRequestFacts.ts";
 import { WorkTaskStore } from "./WorkTaskStore.ts";
 
@@ -118,10 +120,12 @@ export const make = Effect.fn("WorkTaskInsights.make")(function* (
   deps: {
     readonly branchWorkItems?: typeof branchWorkItems;
     readonly readReviewDecision?: typeof readAzureDevOpsReviewDecision;
+    readonly readEnvironments?: (workItemId: number) => ReturnType<typeof readFactoryEnvironments>;
   } = {},
 ) {
   const readWorkItems = deps.branchWorkItems ?? branchWorkItems;
   const readReviewDecision = deps.readReviewDecision ?? readAzureDevOpsReviewDecision;
+  const readEnvironments = deps.readEnvironments ?? ((id: number) => readFactoryEnvironments(id));
   const store = yield* WorkTaskStore;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
   const pullRequests = yield* PullRequestService;
@@ -277,13 +281,30 @@ export const make = Effect.fn("WorkTaskInsights.make")(function* (
         const active = new Set<string>(tasks.map((task) => task.id));
         const links = (yield* store.links()).filter((link) => active.has(link.taskId));
         const shells = yield* readShells(links);
+        const factory = yield* store
+          .factoryStatuses()
+          .pipe(Effect.orElseSucceed(() => new Map<WorkTaskId, WorkTaskFactoryStatus>()));
         const insights = yield* Effect.forEach(
           tasks,
           (task) =>
             Effect.all({
               workItem: loadWorkItem(task).pipe(Effect.map(toWorkTaskWorkItem)),
               pullRequest: loadFacts(task, links, shells),
-            }).pipe(Effect.map((parts) => ({ taskId: task.id, ...parts }))),
+            }).pipe(
+              Effect.flatMap((parts) =>
+                // The environments only matter where the factory runs: a work item and a report.
+                parts.workItem === null || !factory.has(task.id)
+                  ? Effect.succeed({ taskId: task.id, ...parts })
+                  : readEnvironments(parts.workItem.id).pipe(
+                      Effect.map((environments) => ({
+                        taskId: task.id,
+                        ...parts,
+                        factory: factory.get(task.id) ?? null,
+                        environments,
+                      })),
+                    ),
+              ),
+            ),
           { concurrency: 4 },
         );
         const next = comparable(insights);

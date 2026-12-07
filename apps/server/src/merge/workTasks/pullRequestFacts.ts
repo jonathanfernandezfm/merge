@@ -40,6 +40,13 @@ export const countUnresolvedThreads = (activity: Threads, prAuthor: string | nul
     (t) => !t.isResolved && byReviewer(t.comments.at(-1)?.author ?? null, prAuthor),
   ).length;
 
+const OUT_OF_SCOPE = /^\s*(⚪\s*)?out of scope:/i;
+
+/** Open threads the factory marked `⚪ Out of scope:`; only a human closes them. */
+export const countOutOfScopeThreads = (activity: Threads): number =>
+  allThreads(activity).filter((t) => !t.isResolved && OUT_OF_SCOPE.test(t.comments[0]?.body ?? ""))
+    .length;
+
 /**
  * Whether a changes-requested vote is stale: every thread is resolved, or the head commit is
  * newer than the reviewers' last comment. Votes carry no time, so that comment stands in for it;
@@ -76,6 +83,8 @@ export const pullRequestFacts = (
     mergeConflicts: detail.mergeability === "conflicting",
     unresolvedComments: countUnresolvedThreads(activity, prAuthor),
     feedbackAddressed: feedbackAddressed(activity, prAuthor, headCommittedAt),
+    outOfScopeComments: countOutOfScopeThreads(activity),
+    isDraft: detail.isDraft,
     syncedAt,
   };
 };

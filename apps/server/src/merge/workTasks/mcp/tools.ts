@@ -1,4 +1,5 @@
 import {
+  FactoryStatusReport,
   OrchestratorMcpFailure,
   ThreadId,
   TrimmedNonEmptyString,
@@ -43,5 +44,26 @@ const CreateWorkTaskTool = Tool.make("create_work_task", {
   .annotate(Tool.Destructive, false)
   .annotate(Tool.OpenWorld, true);
 
+const ReportFactoryStatusTool = Tool.make("report_factory_status", {
+  description:
+    "Report the ESM Pro software factory's stage for a Work Task, at every stage transition and whenever a stop rule or flag is raised. Each report replaces the previous one, so always send the full current rounds and flags. Defaults to the calling thread's Work Task.",
+  parameters: Schema.Struct({
+    ...FactoryStatusReport.fields,
+    workTaskId: Schema.optional(
+      WorkTaskId.annotate({ description: "Defaults to the calling thread's Work Task." }),
+    ),
+  }),
+  success: Schema.Struct({ workTaskId: WorkTaskId }),
+  failure: OrchestratorMcpFailure,
+  failureMode: "return",
+  dependencies: [
+    McpInvocationContext.McpInvocationContext,
+    ThreadManagementService.ThreadManagementService,
+  ],
+})
+  .annotate(Tool.Title, "Report Factory Status")
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.OpenWorld, false);
+
 /** Fork MCP tools, registered at the `mcp-tools` seam. */
-export const MergeToolkit = Toolkit.make(CreateWorkTaskTool);
+export const MergeToolkit = Toolkit.make(CreateWorkTaskTool, ReportFactoryStatusTool);

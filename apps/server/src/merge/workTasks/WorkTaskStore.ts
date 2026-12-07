@@ -1,6 +1,7 @@
 import {
   ThreadId,
   WorkTask,
+  WorkTaskFactoryStatus,
   WorkTaskId,
   WorkTaskLegacyPullRequest,
   WorkTaskLink,
@@ -119,6 +120,15 @@ export class WorkTaskStore extends Context.Service<
     readonly setReactorMark: (
       threadId: ThreadId,
       patch: Partial<Omit<WorkTaskReactorMark, "threadId">>,
+    ) => Effect.Effect<void, WorkTaskOperationError>;
+    /** The factory's last report of each live task that has one. */
+    readonly factoryStatuses: () => Effect.Effect<
+      ReadonlyMap<WorkTaskId, WorkTaskFactoryStatus>,
+      WorkTaskOperationError
+    >;
+    readonly setFactoryStatus: (
+      id: WorkTaskId,
+      status: WorkTaskFactoryStatus,
     ) => Effect.Effect<void, WorkTaskOperationError>;
     /** Emits once on subscribe, then after writes (coalesced). */
     readonly changes: Stream.Stream<void>;
@@ -356,6 +366,42 @@ export const make = Effect.gen(function* () {
     `.pipe(Effect.asVoid, Effect.mapError(failed("Could not write a Work Task reactor mark.")));
   };
 
+  const FactoryStatusRow = Schema.Struct({
+    id: WorkTaskId,
+    status: Schema.fromJsonString(WorkTaskFactoryStatus),
+  });
+  const factoryStatuses = () =>
+    sql`
+      SELECT task_id AS "id", factory_status_json AS "status" FROM projection_tasks
+      WHERE deleted_at IS NULL AND factory_status_json IS NOT NULL
+    `.pipe(
+      Effect.flatMap(decodeEach(FactoryStatusRow, "factory status")),
+      Effect.map((rows) => new Map(rows.map((row) => [row.id, row.status] as const))),
+      Effect.mapError(failed("Could not read factory statuses.")),
+    );
+
+  const encodeFactoryStatus = Schema.encodeEffect(Schema.fromJsonString(WorkTaskFactoryStatus));
+  const setFactoryStatus = Effect.fn("WorkTaskStore.setFactoryStatus")(function* (
+    id: WorkTaskId,
+    status: WorkTaskFactoryStatus,
+  ) {
+    const json = yield* encodeFactoryStatus(status).pipe(
+      Effect.mapError(failed("Could not encode the factory status.")),
+    );
+    const rows = yield* sql<{ readonly id: string }>`
+      UPDATE projection_tasks SET factory_status_json = ${json}
+      WHERE task_id = ${id} AND deleted_at IS NULL
+      RETURNING task_id AS "id"
+    `.pipe(Effect.mapError(failed("Could not write the factory status.")));
+    if (rows.length === 0) {
+      return yield* new WorkTaskOperationError({
+        reason: "not-found",
+        message: `Work Task ${id} was not found.`,
+      });
+    }
+    yield* notify;
+  });
+
   // Subscribe before the first emit so a write between the two is never missed.
   const changes = Stream.unwrap(
     Effect.map(PubSub.subscribe(changed), (subscription) =>
@@ -375,6 +421,8 @@ export const make = Effect.gen(function* () {
     ownsWorktree,
     reactorMarks,
     setReactorMark,
+    factoryStatuses,
+    setFactoryStatus,
     changes,
   });
 });

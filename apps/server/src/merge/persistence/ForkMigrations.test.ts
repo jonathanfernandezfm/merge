@@ -26,6 +26,7 @@ const ALL_FORK_MIGRATIONS: Array<readonly [number, string]> = [
   [4, "ThreadLinks"],
   [5, "ThreadLinkReactorMarks"],
   [6, "TaskTitleSource"],
+  [7, "TaskFactoryStatus"],
 ];
 
 const memory = NodeSqliteClient.layer({ filename: ":memory:" });
