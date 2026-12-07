@@ -314,5 +314,40 @@
     "id": "lint-fork",
     "file": "vite.config.ts",
     "purpose": "Keep fork UI copy in apps/web/src/merge out of upstream's no-untranslated-copy rule"
+  },
+  {
+    "id": "data-home",
+    "file": "apps/desktop/src/app/DesktopStatePaths.ts",
+    "purpose": "Default data home ~/.merge and Electron profile merge-v2, so Merge never opens T3 Code's live data"
+  },
+  {
+    "id": "data-home",
+    "file": "apps/server/src/os-jank.ts",
+    "purpose": "Default data home ~/.merge and Electron profile merge-v2, so Merge never opens T3 Code's live data"
+  },
+  {
+    "id": "data-home",
+    "file": "apps/server/src/cli/browser.ts",
+    "purpose": "Default data home ~/.merge and Electron profile merge-v2, so Merge never opens T3 Code's live data"
+  },
+  {
+    "id": "data-home",
+    "file": "apps/desktop/src/app/DesktopUserData.ts",
+    "purpose": "Default data home ~/.merge and Electron profile merge-v2, so Merge never opens T3 Code's live data"
+  },
+  {
+    "id": "data-home",
+    "file": "apps/desktop/src/wsl/DesktopWslEnvironment.ts",
+    "purpose": "Default data home ~/.merge and Electron profile merge-v2, so Merge never opens T3 Code's live data"
+  },
+  {
+    "id": "data-home",
+    "file": "scripts/dev-runner.ts",
+    "purpose": "Default data home ~/.merge and Electron profile merge-v2, so Merge never opens T3 Code's live data"
+  },
+  {
+    "id": "data-home",
+    "file": "scripts/dev-runner.test.ts",
+    "purpose": "Pin that an explicit ~/.merge is treated as the live home"
   }
 ]

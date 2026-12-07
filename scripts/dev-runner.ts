@@ -74,8 +74,9 @@ function backendLoopbackHost(host: string | undefined): string {
   return normalized === "::1" || normalized === "::" ? "[::1]" : "127.0.0.1";
 }
 
-export const DEFAULT_T3_HOME = Effect.map(Effect.service(Path.Path), (path) =>
-  path.join(NodeOS.homedir(), ".t3"),
+export const DEFAULT_T3_HOME = Effect.map(
+  Effect.service(Path.Path),
+  (path) => path.join(NodeOS.homedir(), ".merge"), // merge-seam: data-home
 );
 
 const MODE_ARGS = {
@@ -340,7 +341,11 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
   const path = yield* Path.Path;
   // The server stores an explicit home's state in userdata, which for ~/.t3 is the live
   // install. Left implicit, dev state goes to ~/.t3/dev.
-  const isLiveHome = resolvedBaseDir === path.join(yield* HostProcess.HomeDirectory, ".t3");
+  const homeDirectory = yield* HostProcess.HomeDirectory;
+  // merge-seam: data-home (T3 Code's live home stays guarded next to Merge's)
+  const isLiveHome = [".merge", ".t3"].some(
+    (name) => resolvedBaseDir === path.join(homeDirectory, name),
+  );
   if (configuredBaseDir !== undefined && !isLiveHome) {
     output.T3CODE_HOME = resolvedBaseDir;
   } else {
