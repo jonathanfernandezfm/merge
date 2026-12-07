@@ -22875,5 +22875,48 @@
   "15cf1e5f6faf65ee": "Ingen röst matchar.",
   "466fedece1f482ae": "Modell",
   "b04d07a7e53f477b": "OpenRouter-modellen som transkriberar din diktering.",
-  "e7099a2abf7a2773": "tts text till tal uppläsning läs upp röst uppspelning Grok OpenRouter ElevenLabs"
+  "e7099a2abf7a2773": "tts text till tal uppläsning läs upp röst uppspelning Grok OpenRouter ElevenLabs",
+  "86f8962fe5efbbe6": "Brödsmulor för automatiseringar",
+  "8af3542d3b1eecce": "Automatiseringar",
+  "43555442634d50a3": "Ny automatisering",
+  "f4de8e90f64050a7": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        { "t": "span", "i": 2, "c": "Visar automatiseringar för" },
+        { "i": 3, "v": "v" }
+      ]
+    },
+    {
+      "t": "span",
+      "i": 4,
+      "c": [
+        { "t": "span", "i": 5, "c": "på" },
+        { "i": 6, "v": "v" }
+      ]
+    }
+  ],
+  "ca28df9c445912ad": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        { "t": "span", "i": 2, "c": "Visar automatiseringar för" },
+        { "i": 3, "v": "v" }
+      ]
+    },
+    {
+      "t": "span",
+      "i": 4,
+      "c": [
+        { "t": "span", "i": 5, "c": "i" },
+        { "i": 6, "v": "v" }
+      ]
+    }
+  ],
+  "32d3869f264aa66e": "Inga automatiseringar matchar",
+  "8fba3b366db17ad6": "Inga automatiseringar än",
+  "28733b57a05c782e": "Ingen körs för det här projektet eller den här miljön. Visa alla för att se varje automatisering.",
+  "2bd82c3776dd4362": "Kör en prompt enligt schema eller när en webhook kommer in. Varje körning startar eller fortsätter en tråd."
 }

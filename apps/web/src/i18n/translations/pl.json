@@ -24667,5 +24667,48 @@
   "15cf1e5f6faf65ee": "Żaden głos nie pasuje.",
   "466fedece1f482ae": "Model",
   "b04d07a7e53f477b": "Model OpenRouter, który transkrybuje Twoje dyktowanie.",
-  "e7099a2abf7a2773": "tts text to speech synteza mowy czytanie na głos czytaj mów głos odtwarzanie Grok OpenRouter ElevenLabs"
+  "e7099a2abf7a2773": "tts text to speech synteza mowy czytanie na głos czytaj mów głos odtwarzanie Grok OpenRouter ElevenLabs",
+  "86f8962fe5efbbe6": "Ścieżka nawigacji automatyzacji",
+  "8af3542d3b1eecce": "Automatyzacje",
+  "43555442634d50a3": "Nowa automatyzacja",
+  "f4de8e90f64050a7": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        { "t": "span", "i": 2, "c": "Automatyzacje dla" },
+        { "i": 3, "v": "v" }
+      ]
+    },
+    {
+      "t": "span",
+      "i": 4,
+      "c": [
+        { "t": "span", "i": 5, "c": "na" },
+        { "i": 6, "v": "v" }
+      ]
+    }
+  ],
+  "ca28df9c445912ad": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        { "t": "span", "i": 2, "c": "Automatyzacje dla" },
+        { "i": 3, "v": "v" }
+      ]
+    },
+    {
+      "t": "span",
+      "i": 4,
+      "c": [
+        { "t": "span", "i": 5, "c": "we wszystkich:" },
+        { "i": 6, "v": "v" }
+      ]
+    }
+  ],
+  "32d3869f264aa66e": "Brak pasujących automatyzacji",
+  "8fba3b366db17ad6": "Nie ma jeszcze automatyzacji",
+  "28733b57a05c782e": "Żadna nie działa dla tego projektu ani środowiska. Pokaż wszystkie, aby zobaczyć każdą automatyzację.",
+  "2bd82c3776dd4362": "Uruchamiaj prompt według harmonogramu lub po każdym webhooku. Każde uruchomienie rozpoczyna lub kontynuuje wątek."
 }

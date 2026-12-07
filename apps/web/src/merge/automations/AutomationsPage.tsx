@@ -95,7 +95,7 @@ function AutomationsFrame({ frame }: { readonly frame: ScheduledTasksFrame }) {
           </div>
         </WorkspacePageHeader>
         <div className="topbar-scroll-fade scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto">
-          <WorkspacePageContainer className="min-h-full">
+          <WorkspacePageContainer>
             {environments.length > 0 ? <AutomationsScopeSentence /> : null}
             {listing === "empty" || listing === "filtered-empty" ? (
               <AutomationsEmpty filtered={listing === "filtered-empty"} create={frame.create} />
@@ -187,7 +187,7 @@ function AutomationsEmpty({
 }) {
   const { selectScope } = useSettingsScope();
   return (
-    <div className="flex flex-1 rounded-xl border border-dashed border-border/70">
+    <div className="flex rounded-xl border border-dashed border-border/70 py-6">
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">

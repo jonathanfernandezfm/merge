@@ -23137,5 +23137,48 @@
   "15cf1e5f6faf65ee": "Aucune voix ne correspond.",
   "466fedece1f482ae": "Modèle",
   "b04d07a7e53f477b": "Le modèle OpenRouter qui transcrit votre dictée.",
-  "e7099a2abf7a2773": "tts synthèse vocale parler lecture à voix haute voix lecture Grok OpenRouter ElevenLabs"
+  "e7099a2abf7a2773": "tts synthèse vocale parler lecture à voix haute voix lecture Grok OpenRouter ElevenLabs",
+  "86f8962fe5efbbe6": "Fil d’Ariane des automatisations",
+  "8af3542d3b1eecce": "Automatisations",
+  "43555442634d50a3": "Nouvelle automatisation",
+  "f4de8e90f64050a7": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        { "t": "span", "i": 2, "c": "Automatisations pour" },
+        { "i": 3, "v": "v" }
+      ]
+    },
+    {
+      "t": "span",
+      "i": 4,
+      "c": [
+        { "t": "span", "i": 5, "c": "sur" },
+        { "i": 6, "v": "v" }
+      ]
+    }
+  ],
+  "ca28df9c445912ad": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        { "t": "span", "i": 2, "c": "Automatisations pour" },
+        { "i": 3, "v": "v" }
+      ]
+    },
+    {
+      "t": "span",
+      "i": 4,
+      "c": [
+        { "t": "span", "i": 5, "c": "sur" },
+        { "i": 6, "v": "v" }
+      ]
+    }
+  ],
+  "32d3869f264aa66e": "Aucune automatisation ne correspond",
+  "8fba3b366db17ad6": "Aucune automatisation pour l’instant",
+  "28733b57a05c782e": "Aucune ne s’exécute pour ce projet ou cet environnement. Affichez tout pour voir chaque automatisation.",
+  "2bd82c3776dd4362": "Exécutez un prompt selon un planning ou à chaque webhook reçu. Chaque exécution démarre ou poursuit un fil."
 }
