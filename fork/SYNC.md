@@ -50,6 +50,8 @@ Also deleted: `.github/actions/setup-apt-mirrors/`, `eas-local-build/`, `record-
 
 - **`missing seam <id> in <file>`**: upstream moved or rewrote the code around that seam. Re-add the call and its marker where the same hook now lives, or update the entry in `fork/seams.json` if the file moved.
 - **Conflict in `apps/server/src/provider/agentContextBudget.json`** (seam `context-budget`, `"check": "measured"`, so it has no marker): take upstream's file, run `cd apps/server && vp test run src/provider/AgentContextBudget.test.ts`, and commit the measured values the failure reports. The fork's MCP tools add to `mcpToolListJsonBytes`.
+- **Generated mobile themes** (`apps/mobile/generated-uniwind-theme-names.json`, `generated-uniwind-themes.css`, seam `mobile-merge-theme`, measured): take upstream's files and run `vp run --filter @t3tools/mobile generate`, since the shared palettes include the Merge theme.
+- **App icon** (seam `app-icon`, measured): keep Merge's files from the previous fork commit unless upstream changed the icon's size or format.
 - **`T3_CODE_BASELINE_VERSION is X but upstream at the merge-base is Y`**: the provider-manifest baseline in `apps/server/src/merge/t3Baseline.ts` must track upstream's `apps/server/package.json` version at the merge-base. Set it to Y after the sync (`node fork/check-seams.ts` checks it whenever an `upstream/main` ref exists).
 
 ## Tests
