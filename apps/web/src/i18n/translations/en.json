@@ -22740,5 +22740,48 @@
   "15cf1e5f6faf65ee": "No voice matches.",
   "466fedece1f482ae": "Model",
   "b04d07a7e53f477b": "The OpenRouter model that transcribes your dictation.",
-  "e7099a2abf7a2773": "tts text to speech speak read aloud Grok OpenRouter ElevenLabs voice playback"
+  "e7099a2abf7a2773": "tts text to speech speak read aloud Grok OpenRouter ElevenLabs voice playback",
+  "86f8962fe5efbbe6": "Automations breadcrumb",
+  "8af3542d3b1eecce": "Automations",
+  "43555442634d50a3": "New automation",
+  "f4de8e90f64050a7": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        { "t": "span", "i": 2, "c": "Showing automations for" },
+        { "i": 3, "v": "v" }
+      ]
+    },
+    {
+      "t": "span",
+      "i": 4,
+      "c": [
+        { "t": "span", "i": 5, "c": "on" },
+        { "i": 6, "v": "v" }
+      ]
+    }
+  ],
+  "ca28df9c445912ad": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        { "t": "span", "i": 2, "c": "Showing automations for" },
+        { "i": 3, "v": "v" }
+      ]
+    },
+    {
+      "t": "span",
+      "i": 4,
+      "c": [
+        { "t": "span", "i": 5, "c": "across" },
+        { "i": 6, "v": "v" }
+      ]
+    }
+  ],
+  "32d3869f264aa66e": "No automations match",
+  "8fba3b366db17ad6": "No automations yet",
+  "28733b57a05c782e": "None run for this project or environment. Show all to see every automation.",
+  "2bd82c3776dd4362": "Run a prompt on a schedule or whenever a webhook arrives. Each run starts or continues a thread."
 }

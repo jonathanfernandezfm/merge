@@ -71,7 +71,8 @@ export const SETTINGS_DEVICE_ONLY_PATHS: ReadonlySet<string> = new Set([
   "/settings/about",
 ]);
 
-interface SettingsScopeMenuProps {
+// merge-seam: automations (scope menus reused by the Automations page)
+export interface SettingsScopeMenuProps {
   readonly value: SettingsScopeSearch;
   readonly groups: readonly SidebarProjectSnapshot[];
   readonly environments: readonly EnvironmentPresentation[];
@@ -384,7 +385,8 @@ function ScopeMenu({
   );
 }
 
-function EnvironmentScopeMenu({
+// merge-seam: automations
+export function EnvironmentScopeMenu({
   value,
   groups,
   environments,
@@ -507,7 +509,13 @@ function CheckoutScopeMenu({ value, groups, onChange }: SettingsScopeMenuProps) 
   );
 }
 
-function ProjectScopeMenu({ value, groups, environments, onChange }: SettingsScopeMenuProps) {
+// merge-seam: automations
+export function ProjectScopeMenu({
+  value,
+  groups,
+  environments,
+  onChange,
+}: SettingsScopeMenuProps) {
   const gt = useGT();
   const selected = groups.find((group) => group.projectKey === value.project);
   const projects = projectScopeMenuGroups(groups, value).map((group) => ({
