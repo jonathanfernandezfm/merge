@@ -189,7 +189,7 @@ export const SidebarWorkTasks = memo(function SidebarWorkTasks({
         <SidebarWorkTaskItems
           items={items}
           activeKey={activeKey}
-          forceExpanded={searching}
+          searching={searching}
           onOpen={onOpen}
           onContextMenu={onContextMenu}
         />
