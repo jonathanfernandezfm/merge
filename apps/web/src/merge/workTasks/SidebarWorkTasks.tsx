@@ -31,7 +31,7 @@ const HiddenProjectsSchema = Schema.Array(Schema.String);
 const NO_HIDDEN_PROJECTS: ReadonlyArray<string> = [];
 
 /** The task the current route shows, from one of its threads or the Work Task page. */
-function useActiveWorkTaskKey(): string | null {
+export function useActiveWorkTaskKey(): string | null {
   const params = useParams({
     strict: false,
     select: (value) => ({

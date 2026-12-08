@@ -6,6 +6,7 @@ import { SidebarSectionTitle } from "./SidebarSectionTitle";
 import { SidebarFolderThreads } from "./folders/SidebarFolders";
 import { useMergeUnfiledThreads } from "./folders/state";
 import { useSidebarView } from "./navRail/state";
+import { useFollowActiveRoute } from "./navRail/useFollowActiveRoute";
 import { SidebarNeedsYou } from "./needsYou/SidebarNeedsYou";
 import { useWithoutNeedsYou } from "./needsYou/state";
 import { folderThreadMenu } from "./folders/threadMenu";
@@ -30,6 +31,7 @@ export function MergeSidebarSections({
   scopedProjectKeys: ReadonlySet<string> | null;
 }) {
   const { view, folderViews, workTasksEnabled } = useSidebarView(scopedProjectKeys);
+  useFollowActiveRoute(scopedProjectKeys);
   const searching = searchQuery.trim().length > 0;
   const folder =
     view.kind === "folder" ? folderViews.find((entry) => entry.key === view.key) : undefined;

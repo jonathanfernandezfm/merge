@@ -60,6 +60,12 @@ const buttonVariants = cva(
           "[--control-icon-color:currentColor] border-transparent text-muted-foreground data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent [:hover,[data-pressed]]:text-destructive",
         "ghost-warning":
           "[--control-icon-color:currentColor] border-transparent text-warning-foreground/64 [:hover,[data-pressed]]:bg-warning/24 [:hover,[data-pressed]]:text-warning-foreground",
+        "ghost-success":
+          "[--control-icon-color:currentColor] border-transparent text-success-foreground/64 [:hover,[data-pressed]]:bg-success/24 [:hover,[data-pressed]]:text-success-foreground",
+        "ghost-info":
+          "[--control-icon-color:currentColor] border-transparent text-info-foreground/64 [:hover,[data-pressed]]:bg-info/24 [:hover,[data-pressed]]:text-info-foreground",
+        "ghost-error":
+          "[--control-icon-color:currentColor] border-transparent text-destructive-foreground/64 [:hover,[data-pressed]]:bg-destructive/24 [:hover,[data-pressed]]:text-destructive-foreground",
         glass:
           "surface-glass [--control-icon-color:var(--contrast-muted-foreground)] rounded-full border-border/60 text-foreground shadow-sm before:rounded-full [:hover,[data-pressed]]:border-border",
         link: "border-transparent underline-offset-4 [:hover,[data-pressed]]:underline",

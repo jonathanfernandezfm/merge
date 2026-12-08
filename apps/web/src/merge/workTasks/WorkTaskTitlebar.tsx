@@ -226,7 +226,7 @@ export function WorkTaskTitlebar({
             <TooltipPopup side="bottom">Waiting for you: {task.waitingForUserReason}</TooltipPopup>
           </Tooltip>
         ) : null}
-        <WorkTaskPullRequest view={view} activeThreadRef={activeThreadRef} />
+        <WorkTaskPullRequest view={view} />
         <WorkTaskWorkItemLink view={view} />
         {activeIsTab ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
         <WorkItemsChip thread={activeThreadRef} />
@@ -328,7 +328,7 @@ function WorkTaskTitlebarTab({
         onClose();
       }}
       className={cn(
-        "group/tab relative flex h-7 max-w-52 shrink-0 items-center gap-1 rounded-md ps-2.5 pe-1 text-xs transition-colors",
+        "group/tab relative flex h-7 max-w-52 shrink-0 items-center gap-2.5 rounded-md ps-2.5 pe-1.5 text-xs transition-colors",
         active
           ? "bg-accent font-medium text-foreground"
           : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
@@ -386,7 +386,7 @@ function WorkTaskTitlebarTab({
           <TooltipTrigger
             render={
               <Button
-                size="icon-tiny"
+                size="icon-micro"
                 variant="ghost-muted"
                 aria-label={`Close ${shell.title}`}
                 disabled={!canOperate}
@@ -394,7 +394,7 @@ function WorkTaskTitlebarTab({
               />
             }
           >
-            <XIcon />
+            <XIcon className="size-2.5" />
           </TooltipTrigger>
           <TooltipPopup side="bottom">Close (archives the thread)</TooltipPopup>
         </Tooltip>

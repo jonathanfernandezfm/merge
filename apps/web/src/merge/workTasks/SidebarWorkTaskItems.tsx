@@ -26,6 +26,10 @@ const TABS = [
 type WorkTaskTab = (typeof TABS)[number]["section"];
 const TabSchema = Schema.NullOr(Schema.Literals(["working", "review", "done"]));
 
+export function useWorkTaskTab() {
+  return useLocalStorage<WorkTaskTab | null, WorkTaskTab | null>(TAB_KEY, null, TabSchema);
+}
+
 /**
  * Working, Review and Done as tabs over one list. Until a tab is picked the first non-empty one
  * shows. Outside search the Needs you lane holds attention items, so they only arrive here as
@@ -45,11 +49,7 @@ export function SidebarWorkTaskItems({
   onOpen: (view: WorkTaskView) => void;
   onContextMenu: (item: WorkTaskItem, position: { x: number; y: number }) => void;
 }) {
-  const [storedTab, setStoredTab] = useLocalStorage<WorkTaskTab | null, WorkTaskTab | null>(
-    TAB_KEY,
-    null,
-    TabSchema,
-  );
+  const [storedTab, setStoredTab] = useWorkTaskTab();
   const row = useWorkTaskRowRenderer({ activeKey, onOpen, onContextMenu });
   const counts = new Map(
     TABS.map(({ section }) => [section, items.filter((item) => item.section === section).length]),

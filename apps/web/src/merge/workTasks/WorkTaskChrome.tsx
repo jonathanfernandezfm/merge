@@ -1,9 +1,4 @@
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import {
-  AuthOrchestrationOperateScope,
-  type ScopedThreadRef,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
 import { EllipsisIcon, GitBranchIcon, HandIcon, SquareArrowOutUpRightIcon } from "lucide-react";
 import { memo, useState } from "react";
 
@@ -17,7 +12,6 @@ import {
   MenuTrigger,
 } from "~/components/ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
-import { useOpenPrLink } from "~/lib/openPullRequestLink";
 import { cn } from "~/lib/utils";
 import { useEnvironmentScope } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -29,7 +23,6 @@ import {
   REVIEW_PRESENTATION,
   SETUP_STEP_PRESENTATION,
   WorkTaskStatusLabel,
-  type StatusPresentation,
 } from "./presentation";
 import { workTasksEnvironment } from "./state";
 import { WORK_TASK_STATUS_PRESENTATION } from "./statusPresentation";
@@ -39,38 +32,18 @@ import { openArchiveWorkTaskDialog, openWaitingReasonDialog } from "./WorkTaskDi
  * The Work Task bar on the Work Task page: header and setup progress until ready. In a task's
  * chat the header row is replaced by the title-bar tabs (`WorkTaskTitlebar`).
  */
-export const WorkTaskChrome = memo(function WorkTaskChrome({
-  view,
-  activeThreadId,
-}: {
-  view: WorkTaskView;
-  activeThreadId: ThreadId | null;
-}) {
+export const WorkTaskChrome = memo(function WorkTaskChrome({ view }: { view: WorkTaskView }) {
   return (
     <div className="flex shrink-0 flex-col border-b border-border bg-background">
-      <WorkTaskHeader
-        view={view}
-        activeThreadId={activeThreadId}
-        className="min-h-10 px-(--workspace-gutter-start) pt-2 pb-1.5"
-      />
+      <WorkTaskHeader view={view} className="min-h-10 px-(--workspace-gutter-start) pt-2 pb-1.5" />
       {view.task.workspace.setup.status !== "ready" ? <WorkTaskSetupProgress view={view} /> : null}
     </div>
   );
 });
 
 /** One row: status, title, branch, waiting chip, then PR state and the task actions. */
-function WorkTaskHeader({
-  view,
-  activeThreadId,
-  className,
-}: {
-  view: WorkTaskView;
-  activeThreadId: ThreadId | null;
-  className?: string;
-}) {
+function WorkTaskHeader({ view, className }: { view: WorkTaskView; className?: string }) {
   const { task, status } = view;
-  const activeThreadRef: ScopedThreadRef | undefined =
-    activeThreadId === null ? undefined : scopeThreadRef(task.environmentId, activeThreadId);
   const setWaiting = useAtomCommand(workTasksEnvironment.setWaiting, "Work Task update");
   const canOperate = useEnvironmentScope(task.environmentId, AuthOrchestrationOperateScope);
   const clearWaiting = () =>
@@ -109,45 +82,50 @@ function WorkTaskHeader({
         </span>
       ) : null}
       <div className="min-w-0 flex-1" />
-      <WorkTaskPullRequest view={view} activeThreadRef={activeThreadRef} />
+      <WorkTaskPullRequest view={view} />
       <WorkTaskWorkItemLink view={view} />
       <WorkTaskActionsMenu view={view} />
     </div>
   );
 }
 
-/** The task's pull request with its checks and review state; nothing until a PR exists. */
-export function WorkTaskPullRequest({
-  view,
-  activeThreadRef,
-}: {
-  view: WorkTaskView;
-  activeThreadRef: ScopedThreadRef | undefined;
-}) {
+/** The task's pull request link, tinted by its checks and review state; nothing until a PR exists. */
+export function WorkTaskPullRequest({ view }: { view: WorkTaskView }) {
   const { pullRequest } = view;
-  const openPrLink = useOpenPrLink(activeThreadRef);
   if (pullRequest === null) return null;
   const checks = CHECKS_PRESENTATION[pullRequest.checks];
   const review = REVIEW_PRESENTATION[pullRequest.review];
+  const variant =
+    pullRequest.checks === "failing"
+      ? "ghost-error"
+      : pullRequest.review === "changes-requested"
+        ? "ghost-warning"
+        : pullRequest.checks === "pending"
+          ? "ghost-info"
+          : pullRequest.checks === "passing" || pullRequest.review === "approved"
+            ? "ghost-success"
+            : "ghost-muted";
+  const states = [checks?.label, review?.label].filter(Boolean).join(" · ");
   return (
-    <span className="flex shrink-0 items-center gap-2.5 text-xs">
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <a
-              href={pullRequest.url}
-              className="font-medium text-foreground hover:underline"
-              onClick={(event) => openPrLink(event, pullRequest.url, activeThreadRef)}
-            />
-          }
-        >
-          PR #{pullRequest.number}
-        </TooltipTrigger>
-        <TooltipPopup side="bottom">{pullRequest.title}</TooltipPopup>
-      </Tooltip>
-      {checks !== null ? <StateGlyph {...checks} /> : null}
-      {review !== null ? <StateGlyph {...review} /> : null}
-    </span>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            size="xs"
+            variant={variant}
+            className="shrink-0"
+            onClick={() => void readLocalApi()?.shell.openExternal(pullRequest.url)}
+          />
+        }
+      >
+        PR
+        <SquareArrowOutUpRightIcon />
+      </TooltipTrigger>
+      <TooltipPopup side="bottom">
+        #{pullRequest.number} {pullRequest.title}
+        {states ? ` (${states})` : ""}
+      </TooltipPopup>
+    </Tooltip>
   );
 }
 
@@ -227,19 +205,6 @@ export function WorkTaskActionsMenu({ view }: { view: WorkTaskView }) {
         </MenuItem>
       </MenuPopup>
     </Menu>
-  );
-}
-
-function StateGlyph({ label, Icon, className }: StatusPresentation) {
-  return (
-    <Tooltip>
-      <TooltipTrigger
-        render={<span role="img" aria-label={label} className={cn("inline-flex", className)} />}
-      >
-        <Icon />
-      </TooltipTrigger>
-      <TooltipPopup side="bottom">{label}</TooltipPopup>
-    </Tooltip>
   );
 }
 

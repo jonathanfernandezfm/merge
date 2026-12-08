@@ -47,6 +47,7 @@ vi.mock("./state", async () => {
   return {
     useWorkTaskViews: () => views,
     useWorkTaskItems: () => items,
+    useWorkTaskInsights: () => new Map(),
     useWorkTaskProjects: () => [],
     useLinkedWorkTasks: () => linked,
     useThreadWorkTask: () => null,
@@ -116,7 +117,7 @@ describe("Work Tasks UI", () => {
     const view = views.get(workTaskKey(ENV, tasks[0]!.id))!;
     await using _screen = await render(
       <>
-        <WorkTaskChrome view={view} activeThreadId={view.tabs[0]!.shell.id} />
+        <WorkTaskChrome view={view} />
         <WorkTaskTitlebar
           view={view}
           activeThreadId={view.tabs[0]!.shell.id}

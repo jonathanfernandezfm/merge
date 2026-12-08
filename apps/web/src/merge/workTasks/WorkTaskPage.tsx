@@ -72,7 +72,7 @@ export function WorkTaskPage({
             </WorkspaceBreadcrumbItem>
           </WorkspaceBreadcrumb>
         </WorkspacePageHeader>
-        {view !== null ? <WorkTaskChrome view={view} activeThreadId={null} /> : null}
+        {view !== null ? <WorkTaskChrome view={view} /> : null}
         <div className="flex min-h-0 flex-1 items-center justify-center">
           {task === null ? (
             bootstrapped ? (

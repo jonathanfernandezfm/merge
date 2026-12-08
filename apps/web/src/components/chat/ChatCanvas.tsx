@@ -10,6 +10,7 @@ import {
 import { selectThreadPanelOpen, useRightPanelStore } from "../../rightPanelStore";
 import { observeResize } from "../../lib/observeResize";
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import { useFactoryCardShown } from "../../merge/factory/FactoryStatusCard"; // merge-seam: factory-status-card
 
 function panelWidthTransitions(element: HTMLElement) {
   const panels = element
@@ -155,12 +156,13 @@ export function ChatCanvas({
       ? false
       : selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, threadRef, "inline"),
   );
+  const factoryCardShown = useFactoryCardShown(threadRef); // merge-seam: factory-status-card
   const model = resolveChatCanvasModel({
     measurements,
     detailsCardMeasurement,
     threadRef,
     preview,
-    detailsCardInlineOpen,
+    detailsCardInlineOpen: detailsCardInlineOpen || factoryCardShown, // merge-seam: factory-status-card
   });
   const context = {
     container: model.container,

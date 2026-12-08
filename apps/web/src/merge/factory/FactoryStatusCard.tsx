@@ -1,4 +1,3 @@
-import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { FactoryReviewRound, ScopedThreadRef, WorkTaskInsight } from "@t3tools/contracts";
 import {
   ArrowUpRightIcon,
@@ -45,12 +44,27 @@ export function useFactoryCardAvailability(view: WorkTaskView | null) {
   return { insight, available: factoryCardWorkItem(insight) !== null };
 }
 
+export function useFactoryCardOpen(
+  view: WorkTaskView | null,
+  insight: WorkTaskInsight | undefined,
+) {
+  const explicit = useFactoryCardStore((s) =>
+    view === null ? undefined : s.openByTaskKey[view.key],
+  );
+  return explicit ?? insight?.factory?.state === "running";
+}
+
+export function useFactoryCardShown(threadRef: ScopedThreadRef | null) {
+  const view = useThreadWorkTask(threadRef);
+  const { insight, available } = useFactoryCardAvailability(view);
+  const open = useFactoryCardOpen(view, insight);
+  return open && available && view !== null;
+}
+
 export function MergeFactoryStatusCard({ threadRef }: { threadRef: ScopedThreadRef | null }) {
   const view = useThreadWorkTask(threadRef);
   const { insight, available } = useFactoryCardAvailability(view);
-  const open = useFactoryCardStore((s) =>
-    threadRef === null ? false : (s.openByThreadKey[scopedThreadKey(threadRef)] ?? false),
-  );
+  const open = useFactoryCardOpen(view, insight);
   const detailsOpen = useRightPanelStore((s) =>
     selectThreadPanelOpen(s.threadPanelVisibilityByThreadKey, threadRef, "inline"),
   );
@@ -114,9 +128,9 @@ function FactoryStatusCardBody({
     if (layout.kind === "hide-details") {
       useRightPanelStore.getState().setThreadPanelOpen(threadRef, "inline", false);
     } else if (layout.kind === "close") {
-      useFactoryCardStore.getState().close(scopedThreadKey(threadRef));
+      useFactoryCardStore.getState().setOpen(view.key, false);
     }
-  }, [layout.kind, threadRef]);
+  }, [layout.kind, threadRef, view.key]);
 
   if (placement === null || layout.kind !== "show") return null;
 

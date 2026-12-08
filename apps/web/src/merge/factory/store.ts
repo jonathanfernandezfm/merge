@@ -1,17 +1,13 @@
 import { create } from "zustand";
 
 interface FactoryCardState {
-  readonly openByThreadKey: Readonly<Record<string, boolean>>;
-  readonly toggle: (threadKey: string) => void;
-  readonly close: (threadKey: string) => void;
+  readonly openByTaskKey: Readonly<Record<string, boolean>>;
+  readonly setOpen: (taskKey: string, open: boolean) => void;
 }
 
+/** A missing entry means "no explicit choice yet", so the card falls back to its running default. */
 export const useFactoryCardStore = create<FactoryCardState>((set) => ({
-  openByThreadKey: {},
-  toggle: (threadKey) =>
-    set((state) => ({
-      openByThreadKey: { ...state.openByThreadKey, [threadKey]: !state.openByThreadKey[threadKey] },
-    })),
-  close: (threadKey) =>
-    set((state) => ({ openByThreadKey: { ...state.openByThreadKey, [threadKey]: false } })),
+  openByTaskKey: {},
+  setOpen: (taskKey, open) =>
+    set((state) => ({ openByTaskKey: { ...state.openByTaskKey, [taskKey]: open } })),
 }));
