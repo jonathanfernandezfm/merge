@@ -199,7 +199,7 @@ const SidebarWorkTaskItemRow = memo(function SidebarWorkTaskItemRow({
           : "border-sidebar-border bg-sidebar-row-hover/25 hover:border-sidebar-foreground/12",
       )}
     >
-      <WorkTaskHoverCard item={item} onOpen={onOpen}>
+      <WorkTaskHoverCard item={item}>
         <button
           type="button"
           aria-current={active && single !== null ? "page" : undefined}
