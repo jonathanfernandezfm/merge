@@ -882,8 +882,8 @@ describe("sidebar thread card layout", () => {
     });
     await using screen = await render(
       <SidebarProvider>
-        {/* The app sidebar's width, so crowded lines have to fit it. */}
-        <div className="flex w-64 min-w-0 flex-col overflow-hidden">
+        {/* The app sidebar's width, so crowded lines have to fit it; merge-seam: nav-rail adds 2.75rem. */}
+        <div className="flex w-[18.75rem] min-w-0 flex-col overflow-hidden">
           <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
         </div>
       </SidebarProvider>,
