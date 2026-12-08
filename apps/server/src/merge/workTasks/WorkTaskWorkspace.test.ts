@@ -546,6 +546,19 @@ it.effect("a failed setup retries from the failed step and then opens the first 
   }).pipe(Effect.provide(layer)),
 );
 
+it.effect("create titles the first thread after the task; later threads keep the default", () =>
+  Effect.gen(function* () {
+    reset();
+    const workspace = yield* WorkTaskWorkspace.WorkTaskWorkspace;
+    const repo = projectRepo();
+    const { taskId } = yield* workspace.create(createInput());
+    assert.strictEqual(launches[0]?.title, "Widgets");
+    yield* workspace.createThread({ taskId });
+    assert.strictEqual(launches[1]?.title, "New thread");
+    NodeFS.rmSync(repo.root, { recursive: true, force: true });
+  }).pipe(Effect.provide(layer)),
+);
+
 it.effect("createThread launches in the task worktree and links the thread", () =>
   Effect.gen(function* () {
     reset();

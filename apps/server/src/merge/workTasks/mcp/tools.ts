@@ -6,6 +6,7 @@ import {
   WorkTaskId,
 } from "@t3tools/contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as McpSchema from "effect/ai/McpSchema";
 import * as Schema from "effect/Schema";
 import * as Tool from "effect/ai/Tool";
 import * as Toolkit from "effect/ai/Toolkit";
@@ -63,7 +64,8 @@ const ReportFactoryStatusTool = Tool.make("report_factory_status", {
 })
   .annotate(Tool.Title, "Report Factory Status")
   .annotate(Tool.Destructive, false)
-  .annotate(Tool.OpenWorld, false);
+  .annotate(Tool.OpenWorld, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 /** Fork MCP tools, registered at the `mcp-tools` seam. */
 export const MergeToolkit = Toolkit.make(CreateWorkTaskTool, ReportFactoryStatusTool);

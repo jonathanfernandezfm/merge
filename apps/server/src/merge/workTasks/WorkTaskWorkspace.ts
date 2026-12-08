@@ -567,8 +567,8 @@ export const make = Effect.gen(function* () {
       .launch({
         commandId: options.commandId ?? (yield* commandId("thread")),
         projectId: project.id,
-        // The default title lets upstream name the thread from its first message.
-        title: options.title?.trim() || "New thread",
+        // Later threads keep the default title so upstream names them from their first message.
+        title: options.title?.trim() || (first ? task.title : "New thread"),
         modelSelection: defaults.defaultModelSelection ?? {
           instanceId: ProviderInstanceId.make("codex"),
           model: DEFAULT_MODEL,
