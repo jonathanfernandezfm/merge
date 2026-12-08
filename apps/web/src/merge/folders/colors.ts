@@ -53,7 +53,8 @@ export function useFolderColors() {
   const setFolderColor = (key: string, color: FolderColor) =>
     setColors((value) => {
       if (color !== "default") return { ...value, [key]: color };
-      const { [key]: _removed, ...rest } = value;
+      const rest = { ...value };
+      delete rest[key];
       return rest;
     });
   return {

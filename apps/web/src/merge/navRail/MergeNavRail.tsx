@@ -34,7 +34,9 @@ import { openNewFolderDialog } from "../folders/FolderDialogs";
 import { openFolderContextMenu } from "../folders/folderMenu";
 import { FolderGlyph } from "../folders/FolderGlyph";
 import { useFolderEnvironments } from "../folders/state";
+import { useActiveWorkTaskKey } from "../workTasks/SidebarWorkTasks";
 import { useSidebarView } from "./state";
+import { useThreadsLanding } from "./useThreadsLanding";
 import { usagePeak, type UsagePeak } from "./usagePeak";
 import { sameSidebarView, type SidebarView } from "./view";
 
@@ -138,7 +140,7 @@ function UsageRing({ peak }: { peak: UsagePeak | null }) {
 
 /**
  * The navigation rail at the sidebar's leading edge: which list the sidebar shows (Threads,
- * Work Tasks, a folder), the pages beside the chat, and Usage and Settings at the bottom.
+ * Work Tasks, a folder), Automations, and Pull requests, Issues, Usage and Settings at the bottom.
  */
 export const MergeNavRail = memo(function MergeNavRail({
   scopedProjectKeys,
@@ -166,6 +168,8 @@ export const MergeNavRail = memo(function MergeNavRail({
   // Guards a branch without the Automations page; the button stays, disabled.
   const automationsAvailable = AUTOMATIONS_PATH in router.routesByPath;
   const page = railPageOf(pathname);
+  const onWorkTask = useActiveWorkTaskKey() !== null;
+  const threadsLanding = useThreadsLanding(scopedProjectKeys);
 
   const leavePage = () => {
     if (isAppModalPage(pathname)) void closeAppModal();
@@ -179,6 +183,12 @@ export const MergeNavRail = memo(function MergeNavRail({
         : next,
     );
     if (page !== null) leavePage();
+    else if (next.kind === "threads" && onWorkTask && threadsLanding !== null) {
+      void navigate({
+        to: "/$environmentId/$threadId",
+        params: { environmentId: threadsLanding.environmentId, threadId: threadsLanding.id },
+      });
+    }
   };
   const openPage = (target: RailPage, go: () => void) => {
     if (isMobile) setOpenMobile(false);
@@ -193,13 +203,6 @@ export const MergeNavRail = memo(function MergeNavRail({
       className="flex w-11 shrink-0 flex-col items-center border-e border-sidebar-border/70 pt-1 pb-2"
     >
       <ul className="flex flex-col items-center gap-1">
-        <RailButton
-          label="Threads"
-          active={viewActive({ kind: "threads" })}
-          onClick={() => pickView({ kind: "threads" })}
-        >
-          <MessagesSquareIcon />
-        </RailButton>
         {workTasksEnabled ? (
           <RailButton
             label="Work tasks"
@@ -209,35 +212,13 @@ export const MergeNavRail = memo(function MergeNavRail({
             <SquareKanbanIcon />
           </RailButton>
         ) : null}
-        {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
-          <RailButton
-            label="Pull requests"
-            active={page === "pull-requests"}
-            onClick={() =>
-              openPage(
-                "pull-requests",
-                () =>
-                  void navigate({ to: "/pull-requests", search: readPullRequestListPreferences() }),
-              )
-            }
-          >
-            <PullRequestGlyph.pullRequest />
-          </RailButton>
-        ) : null}
-        {issuesSupported && !hiddenEntries.includes("issues") ? (
-          <RailButton
-            label="Issues"
-            active={page === "issues"}
-            onClick={() =>
-              openPage(
-                "issues",
-                () => void navigate({ to: "/issues", search: readIssueListPreferences() }),
-              )
-            }
-          >
-            <IssueGlyph.issue />
-          </RailButton>
-        ) : null}
+        <RailButton
+          label="Threads"
+          active={viewActive({ kind: "threads" })}
+          onClick={() => pickView({ kind: "threads" })}
+        >
+          <MessagesSquareIcon />
+        </RailButton>
         <RailButton
           label={automationsAvailable ? "Automations" : "Automations are not available yet"}
           active={page === "automations"}
@@ -294,6 +275,35 @@ export const MergeNavRail = memo(function MergeNavRail({
       ) : null}
       <div className="min-h-2 flex-1" />
       <ul className="flex flex-col items-center gap-1">
+        {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
+          <RailButton
+            label="Pull requests"
+            active={page === "pull-requests"}
+            onClick={() =>
+              openPage(
+                "pull-requests",
+                () =>
+                  void navigate({ to: "/pull-requests", search: readPullRequestListPreferences() }),
+              )
+            }
+          >
+            <PullRequestGlyph.pullRequest />
+          </RailButton>
+        ) : null}
+        {issuesSupported && !hiddenEntries.includes("issues") ? (
+          <RailButton
+            label="Issues"
+            active={page === "issues"}
+            onClick={() =>
+              openPage(
+                "issues",
+                () => void navigate({ to: "/issues", search: readIssueListPreferences() }),
+              )
+            }
+          >
+            <IssueGlyph.issue />
+          </RailButton>
+        ) : null}
         {!hiddenEntries.includes("usage") ? (
           <RailButton
             label={
