@@ -1,7 +1,13 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import type { useNavigate } from "@tanstack/react-router";
-import { GitGraphIcon, ListTodoIcon, SquareKanbanIcon, SquarePlusIcon } from "lucide-react";
+import {
+  CalendarClockIcon,
+  GitGraphIcon,
+  ListTodoIcon,
+  SquareKanbanIcon,
+  SquarePlusIcon,
+} from "lucide-react";
 
 import { ITEM_ICON_CLASS, type CommandPaletteActionItem } from "~/components/CommandPalette.logic";
 import { GIT_GRAPH_SURFACE_ID, openMergeSurface } from "./gitGraph/surface";
@@ -30,6 +36,16 @@ export function mergeCommandPaletteActions(
       icon: <SquareKanbanIcon className={ITEM_ICON_CLASS} />,
       run: async () => {
         await navigate({ to: "/work-tasks" });
+      },
+    },
+    {
+      kind: "action",
+      value: "action:open-automations",
+      searchTerms: ["automations", "scheduled tasks", "schedule", "cron", "webhook"],
+      title: "Open Automations",
+      icon: <CalendarClockIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await navigate({ to: "/automations" });
       },
     },
   ];

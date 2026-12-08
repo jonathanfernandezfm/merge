@@ -6,8 +6,8 @@ import { page } from "vite-plus/test/browser";
 import { SidebarProvider } from "~/components/ui/sidebar";
 import { AppAtomRegistryProvider } from "~/rpc/atomRegistry";
 import { render } from "../../../test/render";
-import { FolderDialogsHost } from "./FolderDialogs";
-import { SidebarFolders } from "./SidebarFolders";
+import { SidebarFolderThreads } from "./SidebarFolders";
+import { useFolderViews } from "./state";
 
 const runFolderCommand = vi.hoisted(() => vi.fn(async () => ({ folderId: "new" })));
 
@@ -69,55 +69,37 @@ vi.mock("~/state/environments", async (importOriginal) => {
   };
 });
 
-describe("SidebarFolders", () => {
-  it("lists folders with their filed threads and creates a folder", async () => {
-    // Folder open state lives in localStorage.
+function FolderByTitle({ title }: { title: string }) {
+  const view = useFolderViews(null).find((entry) => entry.folder.title === title);
+  return view ? <SidebarFolderThreads view={view} /> : null;
+}
+
+describe("SidebarFolderThreads", () => {
+  it("lists the folder's threads and opens the full thread menu on one", async () => {
     localStorage.clear();
     await using _screen = await render(
       <AppAtomRegistryProvider>
         <SidebarProvider>
-          <SidebarFolders />
-          <FolderDialogsHost />
+          <FolderByTitle title="Parked" />
         </SidebarProvider>
       </AppAtomRegistryProvider>,
     );
-    await expect.element(page.getByText("Folders", { exact: true })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Later, 0 threads" })).toBeVisible();
-    await page.getByRole("button", { name: "Parked, 1 threads" }).click();
+    await expect.element(page.getByRole("heading", { name: "Parked" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: /Thread t1/ })).toBeVisible();
     await expect.element(page.getByText("Thread t2")).not.toBeInTheDocument();
-
-    await page.getByRole("button", { name: "New folder" }).click();
-    await page.getByRole("dialog").getByLabelText("Name").fill("Someday");
-    await page.getByRole("button", { name: "Create" }).click();
-    await vi.waitFor(() =>
-      expect(runFolderCommand).toHaveBeenCalledWith(
-        { label: "stub" },
-        { environmentId: "env-1", input: { title: "Someday" } },
-        "Could not create the folder",
-      ),
-    );
-  });
-
-  it("hides while searching and opens the full thread menu on a filed thread", async () => {
-    localStorage.clear();
-    await using screen = await render(
-      <AppAtomRegistryProvider>
-        <SidebarProvider>
-          <SidebarFolders searchQuery="thread" />
-        </SidebarProvider>
-      </AppAtomRegistryProvider>,
-    );
-    await expect.element(page.getByText("Folders", { exact: true })).not.toBeInTheDocument();
-    await screen.rerender(
-      <AppAtomRegistryProvider>
-        <SidebarProvider>
-          <SidebarFolders />
-        </SidebarProvider>
-      </AppAtomRegistryProvider>,
-    );
-    await page.getByRole("button", { name: "Parked, 1 threads" }).click();
     await page.getByRole("button", { name: /Thread t1/ }).click({ button: "right" });
     expect(openMenu).toHaveBeenCalledOnce();
+  });
+
+  it("explains how to file threads in an empty folder", async () => {
+    localStorage.clear();
+    await using _screen = await render(
+      <AppAtomRegistryProvider>
+        <SidebarProvider>
+          <FolderByTitle title="Later" />
+        </SidebarProvider>
+      </AppAtomRegistryProvider>,
+    );
+    await expect.element(page.getByText(/No threads here yet/)).toBeVisible();
   });
 });

@@ -375,9 +375,17 @@ function statusVariant(status: ScheduledTask["lastRunStatus"]) {
   return "outline";
 }
 
+// merge-seam: automations (the Automations page renders this list and editor in its own frame)
+export interface ScheduledTasksFrame {
+  readonly create: { readonly disabled: boolean; readonly onCreate: () => void };
+  readonly list: ReactNode;
+  readonly editor: ReactNode;
+}
+
 export function ScheduledTasksSettings(target: {
   readonly environmentId?: EnvironmentId | undefined;
   readonly taskId?: ScheduledTaskId | undefined;
+  readonly renderFrame?: ((frame: ScheduledTasksFrame) => ReactNode) | undefined; // merge-seam: automations
 }) {
   const setting = useSearchableSetting();
   const gt = useGT();
@@ -419,13 +427,13 @@ export function ScheduledTasksSettings(target: {
     setOpenedLinkTaskId(target.taskId);
     if (editor === null) setEditor({ environmentId: linkedEnvironmentId, task: linkedTask });
   }
-  const navigate = useNavigate({ from: "/settings/scheduled-tasks" });
+  const navigate = useNavigate();
   const closeEditor = () => {
     setEditor(null);
     if (target.taskId === undefined) return;
     void navigate({
-      to: "/settings/scheduled-tasks",
-      search: ({ taskId: _closed, ...rest }) => rest,
+      to: target.renderFrame ? "/automations" : "/settings/scheduled-tasks", // merge-seam: automations
+      search: ({ taskId: _closed, ...rest }: { readonly taskId?: unknown }) => rest,
       replace: true,
     });
   };
@@ -441,6 +449,62 @@ export function ScheduledTasksSettings(target: {
     permittedEnvironments.find(
       (entry) => entry.environmentId === defaultEnvironment?.environmentId,
     ) ?? permittedEnvironments[0];
+  const onCreate = () =>
+    creationEnvironment &&
+    setEditor({ environmentId: creationEnvironment.environmentId, task: null });
+  const list =
+    scope.kind === "unavailable" ? (
+      <SettingsSection title={gt`Unavailable selection`}>
+        <SettingsRow title={scope.message} />
+      </SettingsSection>
+    ) : environments.length === 0 ? (
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Clock3Icon />
+          </EmptyMedia>
+          <EmptyTitle>
+            <T>No environments available</T>
+          </EmptyTitle>
+          <EmptyDescription>
+            <T>Connect an environment to manage scheduled tasks.</T>
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    ) : environments.length > 1 ? (
+      <ScheduledTaskEnvironmentList
+        environmentId={linkedEnvironmentId}
+        taskId={target.taskId}
+        onEdit={openForEdit}
+      />
+    ) : (
+      <div className="space-y-8">
+        {environments.map((entry) => (
+          <ScheduledTaskEnvironmentSection
+            key={entry.environmentId}
+            environment={entry}
+            taskId={linkedEnvironmentId === entry.environmentId ? target.taskId : undefined}
+            onEdit={openForEdit}
+          />
+        ))}
+      </div>
+    );
+  const editorDialog = editor ? (
+    <ScheduledTaskEditorDialog
+      key={`${editor.environmentId}:${editor.task?.id ?? "new"}`}
+      initialEnvironmentId={editor.environmentId}
+      task={editor.task}
+      onClose={closeEditor}
+    />
+  ) : null;
+  // merge-seam: automations
+  if (target.renderFrame) {
+    return target.renderFrame({
+      create: { disabled: !creationEnvironment, onCreate },
+      list,
+      editor: editorDialog,
+    });
+  }
   return (
     <SettingsPageContainer>
       <SettingsSection
@@ -451,61 +515,16 @@ export function ScheduledTasksSettings(target: {
             size="xs"
             variant="ghost-muted"
             disabled={!creationEnvironment}
-            onClick={() =>
-              creationEnvironment &&
-              setEditor({ environmentId: creationEnvironment.environmentId, task: null })
-            }
+            onClick={onCreate}
           >
             <PlusIcon className="size-3" />
             <T>New task</T>
           </Button>
         }
       >
-        {scope.kind === "unavailable" ? (
-          <SettingsSection title={gt`Unavailable selection`}>
-            <SettingsRow title={scope.message} />
-          </SettingsSection>
-        ) : environments.length === 0 ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Clock3Icon />
-              </EmptyMedia>
-              <EmptyTitle>
-                <T>No environments available</T>
-              </EmptyTitle>
-              <EmptyDescription>
-                <T>Connect an environment to manage scheduled tasks.</T>
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        ) : environments.length > 1 ? (
-          <ScheduledTaskEnvironmentList
-            environmentId={linkedEnvironmentId}
-            taskId={target.taskId}
-            onEdit={openForEdit}
-          />
-        ) : (
-          <div className="space-y-8">
-            {environments.map((entry) => (
-              <ScheduledTaskEnvironmentSection
-                key={entry.environmentId}
-                environment={entry}
-                taskId={linkedEnvironmentId === entry.environmentId ? target.taskId : undefined}
-                onEdit={openForEdit}
-              />
-            ))}
-          </div>
-        )}
+        {list}
       </SettingsSection>
-      {editor ? (
-        <ScheduledTaskEditorDialog
-          key={`${editor.environmentId}:${editor.task?.id ?? "new"}`}
-          initialEnvironmentId={editor.environmentId}
-          task={editor.task}
-          onClose={closeEditor}
-        />
-      ) : null}
+      {editorDialog}
     </SettingsPageContainer>
   );
 }
@@ -515,8 +534,10 @@ const scheduledTaskCreatePermissionsAtom = environmentAtomList(
   serverEnvironment.upsertScheduledTask.permissionAtom,
 );
 
-const scheduledTasksListAtom = environmentAtomList("web-scheduled-tasks-list", (environmentId) =>
-  serverEnvironment.scheduledTasksLive({ environmentId, input: {} }),
+// merge-seam: automations
+export const scheduledTasksListAtom = environmentAtomList(
+  "web-scheduled-tasks-list",
+  (environmentId) => serverEnvironment.scheduledTasksLive({ environmentId, input: {} }),
 );
 
 function ScheduledTaskEnvironmentList({

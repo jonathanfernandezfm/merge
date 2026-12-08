@@ -1,14 +1,20 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { validateScheduledTasksSearch } from "../components/settings/scheduledTasksSettings.logic";
 
-import { ScheduledTasksSettings } from "../components/settings/ScheduledTasksSettings";
-
-function SettingsScheduledTasksRoute() {
-  const target = Route.useSearch();
-  return <ScheduledTasksSettings {...target} />;
-}
-
+// merge-seam: automations (scheduled tasks live on the /automations page; old links land there)
 export const Route = createFileRoute("/_chat/settings/scheduled-tasks")({
   validateSearch: validateScheduledTasksSearch,
-  component: SettingsScheduledTasksRoute,
+  beforeLoad: ({ search }) => {
+    throw redirect({
+      to: "/automations",
+      search: {
+        environmentId: search.environmentId,
+        taskId: search.taskId,
+        project: search.project,
+        machine: search.machine,
+        checkout: search.checkout,
+      },
+      replace: true,
+    });
+  },
 });

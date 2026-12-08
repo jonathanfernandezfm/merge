@@ -88,9 +88,9 @@ vi.mock("~/state/entities", async (importOriginal) => {
   };
 });
 
-// Lint forbids lifecycle hooks, so the persisted shelves are cleared by disposal.
-const freshShelves = () => {
-  const clear = () => localStorage.removeItem("merge:work-task-shelves:v1");
+// Lint forbids lifecycle hooks, so the persisted tab is cleared by disposal.
+const freshTab = () => {
+  const clear = () => localStorage.removeItem("merge:work-tasks:tab");
   clear();
   return { [Symbol.dispose]: clear };
 };
@@ -107,32 +107,41 @@ const renderSidebar = () =>
   );
 
 describe("Work Task items sidebar", () => {
-  it("moves attention items into the Needs you lane, above the Working shelf", async () => {
+  it("moves attention items into the Needs you lane, above the status tabs", async () => {
+    using _tab = freshTab();
     await using _screen = await renderSidebar();
     const lane = page.getByRole("region", { name: /^Needs you/ });
     const attention = lane.getByRole("button", { name: /^Broken setup/ });
     await expect.element(attention).toBeVisible();
     expect(page.getByRole("button", { name: /^Broken setup/ }).elements()).toHaveLength(1);
-    const working = page.getByRole("button", { name: /^Working \d/ });
+    const working = page.getByRole("button", { name: "Working 1" });
     await expect.element(working).toBeVisible();
     const top = (element: ReturnType<typeof page.getByRole>) =>
       element.element().getBoundingClientRect().top;
     expect(top(attention)).toBeLessThan(top(working));
   });
 
-  it("toggles Done and remembers it across a remount", async () => {
-    using _shelves = freshShelves();
+  it("shows one status per tab and remembers the picked tab across a remount", async () => {
+    using _tab = freshTab();
     {
       await using _screen = await renderSidebar();
+      await expect
+        .element(page.getByRole("button", { name: "Working 1" }))
+        .toHaveAttribute("aria-pressed", "true");
       await expect.element(page.getByText("Shipped thing")).not.toBeInTheDocument();
-      await page.getByRole("button", { name: /Done \d/ }).click();
+      await page.getByRole("button", { name: "Done 1" }).click();
       await expect.element(page.getByText("Shipped thing")).toBeVisible();
+      await expect.element(page.getByText("Permissions", { exact: true })).not.toBeInTheDocument();
+      await page.getByRole("button", { name: "Review 0" }).click();
+      await expect.element(page.getByText("Nothing waiting for review")).toBeVisible();
+      await page.getByRole("button", { name: "Done 1" }).click();
     }
     await using _screen = await renderSidebar();
     await expect.element(page.getByText("Shipped thing")).toBeVisible();
   });
 
   it("gives every repo of a multi-member item its own row", async () => {
+    using _tab = freshTab();
     await using _screen = await renderSidebar();
     const repos = page.getByRole("list", { name: "Permissions repositories" });
     await expect.element(repos.getByRole("button", { name: /^Acme,/ })).toBeVisible();
@@ -140,6 +149,7 @@ describe("Work Task items sidebar", () => {
   });
 
   it("describes the same member whose status the row shows", async () => {
+    using _tab = freshTab();
     await using _screen = await renderSidebar();
     // The setup-failed member leads, though the running one was touched last.
     await expect
