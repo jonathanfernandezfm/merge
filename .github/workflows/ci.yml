@@ -3,6 +3,7 @@ name: CI
 # Fork: GitHub-hosted runners, no Blacksmith apt mirror, no hosted-T3 config.
 # Manual only: checks run locally. Trigger with `gh workflow run ci.yml --ref <branch>`.
 
+# Manual only: releases run these checks on the maintainer's machine (fork/release-local.ts).
 on:
   workflow_dispatch:
 

@@ -233,7 +233,7 @@
   {
     "id": "ci-hosted",
     "file": ".github/workflows/ci.yml",
-    "purpose": "GitHub-hosted runners, drop Blacksmith apt mirror setup"
+    "purpose": "GitHub-hosted runners, drop Blacksmith apt mirror setup; workflow_dispatch only (releases run these checks locally via fork/release-local.ts)"
   },
   {
     "id": "ci-fork-checks",
@@ -243,7 +243,7 @@
   {
     "id": "release-fork",
     "file": ".github/workflows/release.yml",
-    "purpose": "hosted runners, GITHUB_TOKEN finalize, no schedule/relay/Clerk/npm/AUR/Vercel/marketing jobs, no Play APK mirror, Discord job kept but gated on vars.DISCORD_RELEASE_ANNOUNCEMENTS"
+    "purpose": "workflow_dispatch only (no tag trigger; stable releases come from fork/release-local.ts), hosted runners, GITHUB_TOKEN finalize, no schedule/relay/Clerk/npm/AUR/Vercel/marketing jobs, no Play APK mirror, Discord job kept but gated on vars.DISCORD_RELEASE_ANNOUNCEMENTS"
   },
   {
     "id": "release-desktop-fork",

@@ -2,6 +2,30 @@
 
 Unified release workflow: `.github/workflows/release.yml`. Beta is a product label, not a release channel—channels remain `stable` and `nightly` (plus `preview` for maintainer test builds).
 
+> [!NOTE]
+> Merge does not run the hosted workflow below on its own: `ci.yml` and `release.yml` are manual-dispatch only, and stable releases are cut from the maintainer's machine ([Local release](#local-release)).
+
+## Local release
+
+```sh
+node fork/release-local.ts 0.3.1 [--targets mac-arm64[,linux-x64]] [--signed] [--dry-run]
+```
+
+Run it from a clean `main` that equals `origin/main`, with `gh` signed in. It:
+
+1. Installs dependencies (`vp install --frozen-lockfile`) and runs the CI checks locally: Electron, knip, the three `generate --check` runs, i18n, `vp check`, the release-check and fork tests, `check-seams`, `release-smoke`, then every workspace package's tests one at a time. A host-only failure (for example macOS-only server tests) is accepted per package with `--allow-test-failure <package>`; `--skip-checks` skips this step.
+2. Writes the version into the four release `package.json` files and builds the JS bundle.
+3. Builds each target into `release/v<version>/`: the desktop installer and updater files and, for macOS arm64 and Linux, the smoke-tested CLI archive plus `SHA256SUMS`.
+4. After a `y` (or `--yes`), commits `chore(release): prepare v<version>`, pushes `main`, creates the release as a draft with every asset and publishes it once the upload finishes.
+
+`--dry-run` stops after the build and restores the version files. `--add-to-release` builds the commit a tag already points at and uploads to that release, which is how a Linux machine adds its builds to a macOS release.
+
+Limits:
+
+- A Mac builds `mac-arm64`; Linux targets need a Linux host of the same architecture. Windows and Intel Mac builds are not produced locally, so a local release carries no installer or updater entry for them.
+- Builds are unsigned unless `--signed` is passed with the Apple signing variables from [One-time credentials setup](#one-time-credentials-setup) set. macOS applies updates only from a signed app.
+- `SDKROOT` is pinned to the macOS 26.5 SDK when installed, because the macOS 27 SDK breaks the resource-monitor link.
+
 ## Channels and triggers
 
 - **Stable (`channel=stable` on `main`, or pushing a `vX.Y.Z` tag):** Manual dispatch promotes the **latest published nightly commit** (not `main` HEAD) using its base version unless overridden. Pushing a `vX.Y.Z` tag ships that exact commit. Finalization commits version bumps to `main` using `RELEASE_APP_ID` / `RELEASE_APP_PRIVATE_KEY`.

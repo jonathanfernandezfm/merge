@@ -2,12 +2,8 @@ name: Release
 # merge-seam: release-fork
 # Fork: GitHub-hosted runners, no hosted-T3 (Clerk/relay/npm/Vercel/Discord/AUR), GITHUB_TOKEN.
 
+# Manual only: stable releases are cut from the maintainer's machine (fork/release-local.ts).
 on:
-  push:
-    tags:
-      - "v*.*.*"
-      - "!v*-nightly.*"
-      - "!v*-preview.*"
   workflow_dispatch:
     inputs:
       channel:
