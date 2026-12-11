@@ -351,7 +351,7 @@ it.layer(layer)("WorkTaskReactor", (it) => {
           "monitoring",
           {
             pendingBackgroundTasks: [
-              {},
+              { taskId: "dev-server", kind: "command" },
             ] as unknown as OrchestrationV2ThreadShell["pendingBackgroundTasks"],
           },
         ],

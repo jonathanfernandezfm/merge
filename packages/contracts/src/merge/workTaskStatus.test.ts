@@ -407,6 +407,18 @@ describe("workTaskStatusInputs", () => {
     expect(derive([shell("a", ran), shell("other", { ...ran, status: "running" })])).toBe("idle");
   });
 
+  it("keeps a task with an open pull request working while its thread awaits a command", () => {
+    const open = prLink(snapshot({ state: "open" }));
+    const withWait = (task: object) =>
+      shell("a", { ...ran, pullRequests: [open], pendingBackgroundTasks: [task as never] });
+    const wait = { taskId: "jenkins", kind: "command" } as const;
+    expect(derive([withWait({ ...wait, awaited: true })])).toBe("working");
+    expect(derive([withWait({ ...wait, taskId: "dev-server" })])).toBe("waiting-for-review");
+    expect(
+      derive([withWait({ taskId: "pull-request-watch:h/r#1", kind: "monitor", awaited: true })]),
+    ).toBe("waiting-for-review");
+  });
+
   it("ignores fork children, which share the root and copy its pull requests", () => {
     const fork = shell("fork", {
       ...ran,

@@ -1,4 +1,7 @@
-import type { OrchestrationV2ThreadShell } from "../orchestrationV2.ts";
+import type {
+  OrchestrationV2PendingBackgroundTask,
+  OrchestrationV2ThreadShell,
+} from "../orchestrationV2.ts";
 import type { ThreadPullRequestLink, ThreadPullRequestSnapshot } from "../threadPullRequest.ts";
 import type { WorkTaskPullRequestFacts } from "./workTaskInsights.ts";
 import type {
@@ -139,6 +142,22 @@ export function workTaskThreadState(shell: WorkTaskStatusShell): WorkTaskThreadS
   return shell.latestRunId === null ? "new" : "idle";
 }
 
+// Mirrors shared `backgroundWorkHoldsCompletion`, which contracts cannot import, minus pull request
+// watches: those wait on reviewers, and the review section already shows where the PR stands.
+const agentIsAwaiting = (
+  task: Pick<OrchestrationV2PendingBackgroundTask, "taskId" | "kind" | "awaited">,
+) =>
+  !task.taskId.startsWith("pull-request-watch:") &&
+  (task.awaited === true || task.kind === "subagent" || task.kind === "background_task");
+
+/** A thread that waits on its own background work still counts as working for the task. */
+function workTaskStatusThreadState(shell: WorkTaskStatusShell): WorkTaskThreadState {
+  const state = workTaskThreadState(shell);
+  return state === "monitoring" && shell.pendingBackgroundTasks?.some(agentIsAwaiting)
+    ? "running"
+    : state;
+}
+
 /** `facts` (the fork's per-PR cache) override the snapshot's review and checks. */
 export function workTaskPullRequestFromSnapshot(
   snapshot: ThreadPullRequestSnapshot,
@@ -220,7 +239,7 @@ export function workTaskStatusInputs(input: {
   const members = workTaskMembers(input);
   const threads = members.map(({ shell, origin }) => ({
     origin,
-    state: workTaskThreadState(shell),
+    state: workTaskStatusThreadState(shell),
   }));
   const link = newestBranchPullRequest(
     members.map((member) => member.shell),
