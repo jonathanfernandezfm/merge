@@ -171,6 +171,11 @@ export function useFolderEnvironments(): ReadonlyArray<EnvironmentId> {
   return useAtomValue(folderEnvironmentsAtom);
 }
 
+/** Folder key of every filed thread, by scoped thread key. */
+export function useFiledThreadFolders(): ReadonlyMap<string, string> {
+  return useAtomValue(filedAtom);
+}
+
 /** At the `folders` seam: the Threads list leaves filed threads to the Folders section. */
 export function useMergeUnfiledThreads<
   T extends Pick<EnvironmentThreadShell, "environmentId" | "id">,

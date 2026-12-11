@@ -35,6 +35,7 @@ import { openFolderContextMenu } from "../folders/folderMenu";
 import { FolderGlyph } from "../folders/FolderGlyph";
 import { useFolderEnvironments } from "../folders/state";
 import { useActiveWorkTaskKey } from "../workTasks/SidebarWorkTasks";
+import { RailBadge, useRailBadges, type RailBadgeSpec } from "./railBadges";
 import { useSidebarView } from "./state";
 import { useThreadsLanding } from "./useThreadsLanding";
 import { usagePeak, type UsagePeak } from "./usagePeak";
@@ -69,6 +70,7 @@ function RailButton({
   disabled = false,
   onClick,
   onContextMenu,
+  badge = null,
   children,
 }: {
   label: string;
@@ -76,6 +78,7 @@ function RailButton({
   disabled?: boolean;
   onClick: () => void;
   onContextMenu?: (event: MouseEvent<HTMLButtonElement>) => void;
+  badge?: RailBadgeSpec | null;
   children: ReactNode;
 }) {
   return (
@@ -87,6 +90,7 @@ function RailButton({
           <SidebarMenuButton
             size="icon"
             type="button"
+            className="relative"
             aria-label={label}
             aria-current={active ? "page" : undefined}
             isActive={active}
@@ -97,6 +101,7 @@ function RailButton({
         }
       >
         {children}
+        {badge === null ? null : <RailBadge badge={badge} />}
       </SharedTooltipTrigger>
     </li>
   );
@@ -154,6 +159,7 @@ export const MergeNavRail = memo(function MergeNavRail({
   const pathname = useLocation({ select: (location) => location.pathname });
   const { isMobile, setOpenMobile } = useSidebarMobile();
   const { view, setView, folderViews, workTasksEnabled } = useSidebarView(scopedProjectKeys);
+  const badges = useRailBadges(folderViews, workTasksEnabled);
   const { colorOf, setFolderColor } = useFolderColors();
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
@@ -207,6 +213,7 @@ export const MergeNavRail = memo(function MergeNavRail({
           <RailButton
             label="Work tasks"
             active={viewActive({ kind: "work-tasks" })}
+            badge={badges.workTasks}
             onClick={() => pickView({ kind: "work-tasks" })}
           >
             <SquareKanbanIcon />
@@ -215,6 +222,7 @@ export const MergeNavRail = memo(function MergeNavRail({
         <RailButton
           label="Threads"
           active={viewActive({ kind: "threads" })}
+          badge={badges.threads}
           onClick={() => pickView({ kind: "threads" })}
         >
           <MessagesSquareIcon />
@@ -223,6 +231,7 @@ export const MergeNavRail = memo(function MergeNavRail({
           label={automationsAvailable ? "Automations" : "Automations are not available yet"}
           active={page === "automations"}
           disabled={!automationsAvailable}
+          badge={badges.automations}
           onClick={() =>
             openPage(
               "automations",
@@ -248,6 +257,7 @@ export const MergeNavRail = memo(function MergeNavRail({
                   key={key}
                   label={`${folder.title} (${threads.length})`}
                   active={viewActive({ kind: "folder", key })}
+                  badge={badges.folders.get(key) ?? null}
                   onClick={() => pickView({ kind: "folder", key })}
                   onContextMenu={(event) => {
                     event.preventDefault();
