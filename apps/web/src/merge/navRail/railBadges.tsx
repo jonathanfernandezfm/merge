@@ -31,6 +31,7 @@ const DOT_CLASS: Record<DotTone, string> = {
   error: "bg-error",
 };
 
+// The rail button clips overflow, so every badge must sit fully inside its 32px box.
 const RING = "ring-2 ring-sidebar";
 
 export function RailBadge({ badge }: { badge: RailBadgeSpec }) {
@@ -48,10 +49,7 @@ export function RailBadge({ badge }: { badge: RailBadgeSpec }) {
     return (
       <span
         aria-hidden
-        className={cn(
-          "pointer-events-none absolute -top-px -right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-1 font-semibold text-3xs text-primary-foreground leading-none",
-          RING,
-        )}
+        className="pointer-events-none absolute top-0.5 right-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-1 font-semibold text-3xs text-primary-foreground leading-none"
       >
         {badge.count > 9 ? "9+" : badge.count}
       </span>
@@ -108,7 +106,8 @@ function useAutomationsBadge(): RailBadgeSpec | null {
 function useWorkTasksBadge(enabled: boolean): RailBadgeSpec | null {
   const items = useWorkTaskItems(enabled);
   if (items.some((item) => item.section === "attention")) return { kind: "dot", tone: "warning" };
-  if (items.some((item) => item.section === "working")) return { kind: "spinner" };
+  if (items.some((item) => item.section === "working" && item.status !== "idle"))
+    return { kind: "spinner" };
   if (items.some((item) => item.unseen)) return { kind: "dot", tone: "success" };
   return null;
 }
