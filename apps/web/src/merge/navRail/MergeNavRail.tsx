@@ -28,6 +28,7 @@ import {
   usePrimaryEnvironmentId,
   usePullRequestsSupported,
 } from "~/state/environments";
+import { hasMcpFailuresAtom } from "~/state/presentation";
 import { primaryServerProvidersAtom } from "~/state/server";
 import { useFolderColors } from "../folders/colors";
 import { openNewFolderDialog } from "../folders/FolderDialogs";
@@ -160,6 +161,7 @@ export const MergeNavRail = memo(function MergeNavRail({
   const { isMobile, setOpenMobile } = useSidebarMobile();
   const { view, setView, folderViews, workTasksEnabled } = useSidebarView(scopedProjectKeys);
   const badges = useRailBadges(folderViews, workTasksEnabled);
+  const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
   const { colorOf, setFolderColor } = useFolderColors();
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
@@ -330,6 +332,7 @@ export const MergeNavRail = memo(function MergeNavRail({
         <RailButton
           label="Settings"
           active={page === "settings"}
+          badge={hasMcpFailures ? { kind: "dot", tone: "warning" } : null}
           onClick={() => openPage("settings", () => void navigate({ to: "/settings" }))}
         >
           <SettingsIcon />
