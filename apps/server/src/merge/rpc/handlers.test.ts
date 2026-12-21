@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - fixture repo setup runs before the layer is built.
+// oxlint-disable effecttsgo/node-builtin-import -- fixture repo setup runs before the layer is built.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - fixture files and the socket are set up outside Effect.
+// oxlint-disable effecttsgo/node-builtin-import -- fixture files and the socket are set up outside Effect.
 import * as NodeFS from "node:fs";
 import * as NodeNet from "node:net";
 import * as NodeOS from "node:os";

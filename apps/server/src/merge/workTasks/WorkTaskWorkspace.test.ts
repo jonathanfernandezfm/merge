@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - fixture repo setup runs outside Effect.
+// oxlint-disable effecttsgo/node-builtin-import -- fixture repo setup runs outside Effect.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";

@@ -22,6 +22,7 @@ import * as GitManager from "../../git/GitManager.ts";
 import * as GitWorkflowService from "../../git/GitWorkflowService.ts";
 import * as Orchestrator from "../../orchestration-v2/Orchestrator.ts";
 import * as PendingSettleScripts from "../../orchestration-v2/PendingSettleScripts.ts";
+import * as ThreadCommandExecutor from "../../orchestration-v2/ThreadCommandExecutor.ts";
 import * as ThreadManagement from "../../orchestration-v2/ThreadManagementService.ts";
 import * as ProjectionStore from "../../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../../orchestration-v2/ProjectStore.ts";
@@ -107,6 +108,7 @@ it.live("storage cleanup keeps a single-thread Work Task worktree that a rule wo
       ...DEFAULT_SERVER_SETTINGS,
       storageCleanup: { ...DEFAULT_SERVER_SETTINGS.storageCleanup, worktreeAfterDays: 8 },
     };
+    const threadCommands = yield* ThreadCommandExecutor.make;
     const context = yield* Layer.build(StorageCleanup.layer).pipe(
       Effect.provideService(Settings.ServerSettingsService, {
         getSettings: Effect.succeed(settings),
@@ -127,6 +129,7 @@ it.live("storage cleanup keeps a single-thread Work Task worktree that a rule wo
       } as unknown as ProviderSessionManager.ProviderSessionManagerV2["Service"]),
       Effect.provideService(Orchestrator.OrchestratorV2, {
         streamDomainEvents: Stream.empty,
+        streamReactorEvents: () => Stream.empty,
       } as unknown as Orchestrator.OrchestratorV2["Service"]),
       Effect.provideService(GitManager.GitManager, {
         invalidateStatus: () => Effect.void,
@@ -145,11 +148,14 @@ it.live("storage cleanup keeps a single-thread Work Task worktree that a rule wo
       } as unknown as GitWorkflowService.GitWorkflowService["Service"]),
       Effect.provideService(PendingSettleScripts.PendingSettleScripts, {
         has: () => false,
+        isQueued: () => false,
         track: () => (effect) => effect,
         unstarted: [],
-        enqueue: () => Effect.void,
+        enqueue: () => Effect.succeed(false),
         settle: () => Effect.void,
+        isPersisted: () => Effect.succeed(false),
       }),
+      Effect.provideService(ThreadCommandExecutor.ThreadCommandExecutor, threadCommands),
       Effect.provideService(TaskFolders.TaskFolders, {
         find: () => Effect.succeed(null),
       } as unknown as TaskFolders.TaskFolders["Service"]),

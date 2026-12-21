@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { WorkTaskPullRequestState } from "@t3tools/contracts";
 import { ChevronDownIcon, GitBranchIcon, PlusIcon } from "lucide-react";
+import { useMessages } from "gt-react";
 import { memo, useState, type MouseEvent } from "react";
 
 import { ProviderInstanceIcon } from "~/components/chat/ProviderInstanceIcon";
@@ -18,7 +19,7 @@ import {
 } from "~/providerInstances";
 import { useProjects } from "~/state/entities";
 import { environmentPresentations } from "~/state/presentation";
-import { formatRelativeTimeLabel } from "~/timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { groupWorkTaskItems } from "./grouping";
 import { useOpenWorkTask, useWorkTaskContextMenu } from "./actions";
 import {
@@ -222,6 +223,7 @@ const WorkTaskCard = memo(function WorkTaskCard({
   onOpen: (view: WorkTaskView) => void;
   onContextMenu: (view: WorkTaskView, position: { x: number; y: number }) => void;
 }) {
+  const m = useMessages();
   const { task, status, activityAt, pullRequest } = view;
   const pullRequestState = pullRequest === null ? null : PULL_REQUEST_STATE[pullRequest.state];
   return (
@@ -263,7 +265,7 @@ const WorkTaskCard = memo(function WorkTaskCard({
             dateTime={activityAt}
             className="ms-auto shrink-0 text-muted-foreground text-xs tabular-nums"
           >
-            {formatRelativeTimeLabel(activityAt)}
+            {formatRelativeTimeLabel(activityAt, m)}
           </time>
         </span>
         {pullRequest !== null && pullRequestState !== null && !compact ? (

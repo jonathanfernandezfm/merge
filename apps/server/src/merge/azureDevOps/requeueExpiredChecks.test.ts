@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Makes a temp workspace for the cwd guard.
+// oxlint-disable effecttsgo/node-builtin-import -- Makes a temp workspace for the cwd guard.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";

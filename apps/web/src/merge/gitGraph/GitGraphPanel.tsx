@@ -7,7 +7,12 @@ import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { useWorkspaceMutationRefresh } from "~/hooks/useWorkspaceMutationRefresh";
 import { cn } from "~/lib/utils";
 import { useEnvironmentQuery } from "~/state/query";
-import { formatChatTimestampTooltip, formatRelativeTimeLabel } from "~/timestampFormat";
+import {
+  formatCompactRelativeTime,
+  formatRelativeTimeLabel,
+} from "@t3tools/client-runtime/relative-time";
+import { useMessages } from "gt-react";
+import { formatChatTimestampTooltip } from "~/timestampFormat";
 import { useClientSettings } from "~/hooks/useSettings";
 import { DiffPanelShell } from "~/components/DiffPanelShell";
 import { BaseRefCombobox } from "./BaseRefCombobox";
@@ -237,6 +242,7 @@ function CommitRow(props: {
   onSelect: (sha: string) => void;
 }) {
   const { commit, row, graphWidth, selected, onSelect } = props;
+  const m = useMessages();
   return (
     <div
       id={`commit-${commit.sha}`}
@@ -269,7 +275,7 @@ function CommitRow(props: {
           </span>
         ))}
       <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">
-        {formatRelativeTimeLabel(commit.authoredAt).replace(" ago", "")}
+        {formatCompactRelativeTime(commit.authoredAt, m)}
       </span>
       <span className="w-[7ch] shrink-0 text-right font-mono text-2xs text-muted-foreground/80">
         {shortSha(commit.sha)}
@@ -279,6 +285,7 @@ function CommitRow(props: {
 }
 
 function CommitSummary({ commit }: { commit: GitGraphCommit }) {
+  const m = useMessages();
   const settings = useClientSettings();
   const { copyToClipboard, isCopied } = useCopyToClipboard<void>();
   return (
@@ -300,7 +307,7 @@ function CommitSummary({ commit }: { commit: GitGraphCommit }) {
         </Tooltip>
         <Tooltip>
           <TooltipTrigger render={<span className="shrink-0 tabular-nums" />}>
-            {formatRelativeTimeLabel(commit.authoredAt)}
+            {formatRelativeTimeLabel(commit.authoredAt, m)}
           </TooltipTrigger>
           <TooltipPopup side="top">
             {formatChatTimestampTooltip(commit.authoredAt, settings.timestampFormat)}

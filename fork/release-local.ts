@@ -89,13 +89,13 @@ const RELEASE_ASSET = /\.(dmg|zip|AppImage|deb|blockmap|yml|tar\.gz)$/;
 export function listReleaseAssets(dir: string): string[] {
   return NodeFS.readdirSync(dir)
     .filter((name) => RELEASE_ASSET.test(name) && !name.startsWith("builder-debug"))
-    .toSorted();
+    .sort();
 }
 
 export function writeChecksums(dir: string): string | undefined {
   const archives = NodeFS.readdirSync(dir)
     .filter((name) => /^t3-.*\.(tar\.gz|zip)$/.test(name))
-    .toSorted();
+    .sort();
   if (archives.length === 0) return undefined;
   const lines = archives.map((name) => {
     const hash = NodeCrypto.createHash("sha256")
@@ -144,7 +144,7 @@ function workspacePackages(): string[] {
       const name = JSON.parse(NodeFS.readFileSync(NodePath.join(ROOT, file), "utf8")).name;
       return typeof name === "string" ? [name] : [];
     });
-  return [...new Set(names)].toSorted();
+  return [...new Set(names)].sort();
 }
 
 function runPackageTests(allowFailures: readonly string[], env: NodeJS.ProcessEnv): void {

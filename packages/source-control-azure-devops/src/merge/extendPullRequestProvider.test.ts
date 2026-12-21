@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Reads recorded az fixtures synchronously.
+// oxlint-disable effecttsgo/node-builtin-import -- Reads recorded az fixtures synchronously.
 import * as NodeFS from "node:fs";
 
 import { describe, expect, it } from "@effect/vitest";

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- test fixtures are set up with Node APIs outside Effect.
 import { ClientSettingsSchema } from "@t3tools/contracts";
 import * as NodeFS from "node:fs";
 

@@ -13,7 +13,7 @@ import { useSidebar } from "~/components/ui/sidebar";
 import { toastManager } from "~/components/ui/toast";
 import { useNowMinute } from "~/hooks/useNowMinute";
 import { useClientSettings } from "~/hooks/useSettings";
-import { useAcknowledgeThreadWoke } from "~/hooks/useThreadActions";
+import { useMarkThreadVisited } from "~/hooks/useThreadActions";
 import { useThreadActionMenu } from "~/hooks/useThreadActionMenu";
 import { deriveProviderEntriesByEnvironment } from "~/providerInstances";
 import { useProject, useServerConfigs } from "~/state/entities";
@@ -86,7 +86,7 @@ export const MergeThreadRow = memo(function MergeThreadRow({
   );
   const machines = useEnvironmentMachines();
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
-  const acknowledgeWoke = useAcknowledgeThreadWoke();
+  const acknowledgeWoke = useMarkThreadVisited();
   const now = useNowMinute();
   const canShareWithGuest = useAtomValue(canShareWithGuestAtom(thread.environmentId));
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -135,7 +135,7 @@ export const MergeThreadRow = memo(function MergeThreadRow({
       dropVerb={null}
       dragOverPinned={false}
       sweepAction={null}
-      snoozeWakeLabelText={null}
+      snoozedUntil={null}
       wokeAt={threadWokeAt(thread, { now })}
       isActive={active}
       isRouteThread={active}

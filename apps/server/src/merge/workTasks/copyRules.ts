@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Effect's FileSystem.copy has no filter for special files.
+// oxlint-disable effecttsgo/node-builtin-import -- Effect's FileSystem.copy has no filter for special files.
 import * as NodeFSP from "node:fs/promises";
 
 import {

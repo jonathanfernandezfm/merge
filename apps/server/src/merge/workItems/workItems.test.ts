@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Reads recorded az fixtures and makes a temp workspace.
+// oxlint-disable effecttsgo/node-builtin-import -- Reads recorded az fixtures and makes a temp workspace.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";

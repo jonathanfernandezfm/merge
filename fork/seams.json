@@ -167,7 +167,7 @@
   },
   {
     "id": "pr-watch-resume",
-    "file": "apps/server/src/orchestration-v2/runtimeLayer.test.ts",
+    "file": "apps/server/src/orchestration-v2/PullRequestWatchReactor.test.ts",
     "purpose": "Test that a resumed re-watch delivers remarks from the unwatched gap once, and a plain re-watch does not"
   },
   {
